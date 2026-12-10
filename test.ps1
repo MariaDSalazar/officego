@@ -149,11 +149,15 @@ Write-Host "`nCLAVE DE PRODUCTO" -ForegroundColor Cyan
 Comprobar 'una clave corta ni se intenta' ((Set-ClaveProducto 'ABC').Motivo -eq 'invalidKey')
 function Get-RutaOspp { 'ospp.vbs' }
 $script:ordenes = @()
-function cscript { $script:ordenes += , ($args -join ' '); '<Product key installation successful>' }
+function cscript { $script:ordenes += , ($args -join ' '); if ($args[-1] -eq '/act') { '<Product activation successful>' } else { '<Product key installation successful>' } }
 $r = Set-ClaveProducto 'abcde fghij-klmno.pqrst uvwxy'
 Comprobar 'la clave se aplica' $r.Ok
 Comprobar 'va con guiones y en mayúsculas' ($script:ordenes[0] -match '/inpkey:ABCDE-FGHIJ-KLMNO-PQRST-UVWXY$') $script:ordenes[0]
 Comprobar 'después se activa' ($script:ordenes[1] -match '/act$') $script:ordenes[1]
+function cscript { if ($args[-1] -eq '/act') { 'ERROR CODE: 0xC004F074' } else { '<Product key installation successful>' } }
+$r = Set-ClaveProducto ('A' * 25)
+Comprobar 'si Microsoft no la activa se avisa' (-not $r.Ok -and $r.Motivo -eq 'activationFailed') $r.Motivo
+Comprobar 'con lo que respondió' ($r.Salida -match '0xC004F074') $r.Salida
 function cscript { 'ERROR CODE: 0xC004F050' }
 Comprobar 'una clave rechazada lo dice' ((Set-ClaveProducto ('A' * 25)).Motivo -eq 'keyRejected')
 Remove-Item function:cscript

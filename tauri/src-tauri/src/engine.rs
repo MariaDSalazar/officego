@@ -118,6 +118,7 @@ pub enum TaskReason {
     NoOffice,
     InvalidKey,
     KeyRejected,
+    ActivationFailed,
     NotActivated,
     InstallerFailed,
     StillInstalled,

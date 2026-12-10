@@ -3,4 +3,4 @@
 /**
  * Why a task ended without doing its job.
  */
-export type TaskReason = "notAdmin" | "lowDisk" | "offline" | "onlineOnly" | "noOffice" | "invalidKey" | "keyRejected" | "notActivated" | "installerFailed" | "stillInstalled" | "stopped";
+export type TaskReason = "notAdmin" | "lowDisk" | "offline" | "onlineOnly" | "noOffice" | "invalidKey" | "keyRejected" | "activationFailed" | "notActivated" | "installerFailed" | "stillInstalled" | "stopped";

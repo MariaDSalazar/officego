@@ -367,7 +367,8 @@ function Get-EstadoLicencia {
 
 # La clave se aplica con guiones (XXXXX-XXXXX-...), que es el único formato
 # que el servicio de licencias acepta siempre. Motivo vale invalidKey,
-# noOffice o keyRejected cuando no se aplica.
+# noOffice o keyRejected cuando no se aplica, y activationFailed cuando se
+# aplica pero Microsoft no activa Office; Salida lleva lo que respondió.
 function Set-ClaveProducto {
   param([string]$Clave)
   $limpia = ($Clave -replace '[^A-Za-z0-9]', '').ToUpper()
@@ -380,7 +381,10 @@ function Set-ClaveProducto {
   if (-not ($r -match 'successful')) {
     return [pscustomobject]@{ Ok = $false; Motivo = 'keyRejected'; Salida = ($r -join "`n") }
   }
-  & cscript //nologo $ospp /act | Out-Null
+  $act = & cscript //nologo $ospp /act 2>&1
+  if (-not ($act -match 'activation successful')) {
+    return [pscustomobject]@{ Ok = $false; Motivo = 'activationFailed'; Salida = ($act -join "`n") }
+  }
   [pscustomobject]@{ Ok = $true; Motivo = ''; Salida = '' }
 }
 
@@ -1601,6 +1605,7 @@ function Accion-Clave {
     ''            { Avisar 'Listo' 'La clave se aplicó correctamente.' }
     'invalidKey'  { Avisar 'Clave no válida' 'La clave debe tener 25 caracteres.' 'Warning' }
     'noOffice'    { Avisar 'No hay Office' 'No se encontró una instalación de Office.' 'Warning' }
+    'activationFailed' { Avisar 'No se activó' "La clave quedó puesta, pero Microsoft no activó Office. Esto es lo que respondió:`n`n$($r.Salida)" 'Warning' }
     default       { Avisar 'No se pudo aplicar' $r.Salida 'Warning' }
   }
   Mostrar-Pantalla 'Activar'

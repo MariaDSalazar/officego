@@ -141,6 +141,7 @@ function Accion-Clave {
     ''            { Avisar 'Listo' 'La clave se aplicó correctamente.' }
     'invalidKey'  { Avisar 'Clave no válida' 'La clave debe tener 25 caracteres.' 'Warning' }
     'noOffice'    { Avisar 'No hay Office' 'No se encontró una instalación de Office.' 'Warning' }
+    'activationFailed' { Avisar 'No se activó' "La clave quedó puesta, pero Microsoft no activó Office. Esto es lo que respondió:`n`n$($r.Salida)" 'Warning' }
     default       { Avisar 'No se pudo aplicar' $r.Salida 'Warning' }
   }
   Mostrar-Pantalla 'Activar'
