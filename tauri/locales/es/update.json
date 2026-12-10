@@ -10,10 +10,6 @@
   "download": "Ir a la descarga",
   "installHint": "Al terminar, OfficeGo se cierra, se actualiza y se vuelve a abrir solo.",
   "changes": [
-    "Inicio nuevo: su Office con sus aplicaciones y su activación, y lo que le cabe al equipo.",
-    "Ajustes para el tema, el idioma de la app y cuándo buscar actualizaciones.",
-    "Avisos cortos en vez de ventanas cuando algo sale bien.",
-    "Atajos de teclado: Ctrl y un número para cada pantalla, y F5 para volver a revisar el equipo.",
-    "Las versiones nuevas se instalan desde esta misma ventana, con su avance."
+    "Si pone una clave de producto y Microsoft no activa Office, ahora se lo dice con el motivo, en vez de darlo por hecho."
   ]
 }

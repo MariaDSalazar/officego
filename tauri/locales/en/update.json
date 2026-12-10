@@ -10,10 +10,6 @@
   "download": "Go to the download",
   "installHint": "When it finishes, OfficeGo closes, updates and opens again by itself.",
   "changes": [
-    "A new Home: your Office with its apps and activation, and what fits the computer.",
-    "Settings for the theme, the app's language and when to check for updates.",
-    "Short notices instead of windows when something goes well.",
-    "Keyboard shortcuts: Ctrl and a number for each screen, and F5 to check the computer again.",
-    "New versions install from this very window, with their progress."
+    "If you enter a product key and Microsoft does not activate Office, it now tells you why instead of taking it for done."
   ]
 }

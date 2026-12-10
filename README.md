@@ -40,13 +40,14 @@ script de PowerShell que funciona hasta en el portátil más viejo.</p>
 - **Atajos de teclado** (Ctrl y un número para cada pantalla, F5 para revisar de nuevo el equipo) y avisos cortos en vez
   de ventanas cuando algo sale bien.
 
-**2.5.0:** la app vuelve a abrir en equipos sin Office, descarga con avance real que se puede detener, Instalar en
-tres pasos con el `configuration.xml` a la vista, y tema claro y oscuro con Mica. **2.4.0:** app de escritorio nueva
-en Svelte 5 y Rust, clave de producto, reparar e instalador sin conexión en la app, Office 2016 y 2013 de 32 bits y
-Office 2019 a 365 bien detectados. **2.3:** Reparar funciona por fin, se detecta Office 2013 y el inicio avisa si
-faltan permisos. **2.2:** arregla el comando de una línea y los botones que dejaban la 2.1 sin responder. **2.1:**
-opciones en la línea de órdenes y modo desatendido para aulas. **2.0:** la primera app de escritorio. Todas las notas
-en [Releases](../../releases). Desde la 2.4.0 las versiones siguen el [versionado
+**2.6.1:** si Microsoft no activa Office tras poner la clave, ahora se avisa con el motivo. **2.5.0:** la app vuelve a
+abrir en equipos sin Office, descarga con avance real que se puede detener, Instalar en tres pasos con el
+`configuration.xml` a la vista, y tema claro y oscuro con Mica. **2.4.0:** app de escritorio nueva en Svelte 5 y Rust,
+clave de producto, reparar e instalador sin conexión en la app, Office 2016 y 2013 de 32 bits y Office 2019 a 365 bien
+detectados. **2.3:** Reparar funciona por fin, se detecta Office 2013 y el inicio avisa si faltan permisos. **2.2:**
+arregla el comando de una línea y los botones que dejaban la 2.1 sin responder. **2.1:** opciones en la línea de
+órdenes y modo desatendido para aulas. **2.0:** la primera app de escritorio. Todas las notas en
+[Releases](../../releases). Desde la 2.4.0 las versiones siguen el [versionado
 semántico](https://semver.org/lang/es/): el tercer número sube con arreglos y el segundo con funciones nuevas.
 
 ## Así se ve

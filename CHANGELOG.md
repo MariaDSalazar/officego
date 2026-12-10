@@ -1,7 +1,2 @@
-- Se añadió un Inicio nuevo en la versión de escritorio: muestra el Office del equipo con sus aplicaciones, su versión y si está activado, lo que le cabe al equipo con el botón para instalarlo, y accesos a reparar, poner la clave y el instalador sin conexión.
-- Se añadió Ajustes: tema, idioma de la app (español o inglés, se recuerda) y si buscar versiones nuevas al abrir o solo a mano, con un botón para buscar ahora.
-- Se añadió la ventana de actualización: sale sola cuando hay versión nueva, cuenta lo que trae, permite dejarla para más tarde y baja la nueva con su avance; al terminar OfficeGo se cierra, se actualiza y se vuelve a abrir.
-- Se añadieron atajos de teclado: Ctrl y un número para cada pantalla, Ctrl y coma para Ajustes, y F5 para volver a revisar el equipo.
-- Se cambiaron las ventanas que solo confirmaban algo (informe copiado, clave aplicada, reparación terminada) por avisos cortos que se van solos.
-- Se cambió la espera del arranque por la silueta de Inicio mientras se revisa el equipo.
-- Se cambió la forma de reconocer el Office instalado: el motor lo describe con el catálogo, así que también se ven bien las aplicaciones sueltas y los Office sin año en el nombre.
+- Se arregló que, al poner una clave de producto, OfficeGo dijera que Office terminaría de activarse solo cuando Microsoft no lo había activado: ahora avisa que no se activó y muestra lo que respondió Microsoft, en la versión de escritorio y en la de PowerShell.
+- Se cambió el aviso de clave rechazada para explicar que Office 2019, 2021 y 2024 instalados con OfficeGo son de volumen y no aceptan claves de caja ni de tienda, y que Microsoft 365 se activa iniciando sesión en Word.
