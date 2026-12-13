@@ -17,9 +17,11 @@ import { Settings } from "settings.slint";
 export { I18n, App }
 
 export component AppWindow inherits Window {
-    property <bool> dark: App.theme == "dark" || (App.theme == "system" && Palette.color-scheme == ColorScheme.dark);
+    property <ColorScheme> scheme: App.theme == "dark" ? ColorScheme.dark : App.theme == "light" ? ColorScheme.light : ColorScheme.unknown;
+    property <bool> dark: App.theme == "dark" || (App.theme == "system" && Palette.foreground.to-hsv().value > 0.5);
     property <bool> dialog-open: App.dialog.open;
     property <bool> update-open: App.update.open;
+    property <string> screen: App.screen;
 
     title: "OfficeGo";
     icon: @image-url("../assets/128x128.png");
@@ -33,6 +35,8 @@ export component AppWindow inherits Window {
     default-font-size: Theme.text-base;
 
     changed dark => { Theme.dark = self.dark; }
+    changed scheme => { Palette.color-scheme = self.scheme; }
+    changed screen => { scroller.content-y = 0; }
     changed dialog-open => {
         if !self.dialog-open {
             self.refocus();
@@ -53,8 +57,13 @@ export component AppWindow inherits Window {
     }
 
     init => {
+        Palette.color-scheme = self.scheme;
         Theme.dark = self.dark;
         keys.focus();
+    }
+
+    Rectangle {
+        background: Theme.color-background;
     }
 
     keys := FocusScope {
@@ -81,7 +90,7 @@ export component AppWindow inherits Window {
                     clip: true;
 
                     VerticalLayout {
-                        Flickable {
+                        scroller := Flickable {
                             vertical-stretch: 1;
                             content-height: max(self.height, content.preferred-height);
 

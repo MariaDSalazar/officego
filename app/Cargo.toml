@@ -1,6 +1,6 @@
 [package]
 name = "officego"
-version = "3.0.0"
+version = "3.0.1"
 description = "Microsoft Office installer that downloads straight from Microsoft"
 authors = ["Diego Fernando Loján Tenesaca", "María del Carmen Salazar Torres"]
 license = "MIT"

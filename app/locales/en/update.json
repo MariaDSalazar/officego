@@ -11,7 +11,6 @@
   "launching": "Opening the installer…",
   "installHint": "When it finishes, OfficeGo closes, updates and opens again by itself.",
   "changes": [
-    "The app is new inside: it opens faster and uses far less memory.",
-    "It no longer needs WebView2."
+    "The Office language picker now shows in both light and dark themes, whatever the Windows theme is."
   ]
 }
