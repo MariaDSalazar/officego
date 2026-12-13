@@ -1,0 +1,36 @@
+export struct Arg {
+    name: string,
+    value: string,
+}
+
+export global I18n {
+    in property <string> language;
+    pure callback lookup(string, string, [Arg]) -> string;
+    pure callback unit(string, string, float) -> string;
+    pure callback join(string, [string]) -> string;
+    pure callback language-name(string, string) -> string;
+
+    public pure function t(key: string) -> string {
+        return root.lookup(root.language, key, []);
+    }
+
+    public pure function tv(key: string, args: [Arg]) -> string {
+        return root.lookup(root.language, key, args);
+    }
+
+    public pure function gigabytes(value: float) -> string {
+        return root.unit(root.language, "gigabytes", value);
+    }
+
+    public pure function percent(value: float) -> string {
+        return root.unit(root.language, "percent", value);
+    }
+
+    public pure function list(items: [string]) -> string {
+        return root.join(root.language, items);
+    }
+
+    public pure function office-language(code: string) -> string {
+        return root.language-name(root.language, code);
+    }
+}

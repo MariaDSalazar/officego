@@ -1,0 +1,126 @@
+import { Theme } from "theme.slint";
+import { Palette } from "std-widgets.slint";
+import { I18n } from "i18n.slint";
+import { App } from "state.slint";
+import { NoticeBox } from "widgets.slint";
+import { TitleBar, Sidebar, Footer, Skeleton, FlashToast, ResizeEdges } from "shell.slint";
+import { DialogLayer } from "dialog.slint";
+import { UpdateLayer } from "update.slint";
+import { Home } from "home.slint";
+import { Install } from "install.slint";
+import { Activate } from "activate.slint";
+import { Machine } from "machine.slint";
+import { Tools } from "tools.slint";
+import { Help } from "help.slint";
+import { Settings } from "settings.slint";
+
+export { I18n, App }
+
+export component AppWindow inherits Window {
+    property <bool> dark: App.theme == "dark" || (App.theme == "system" && Palette.color-scheme == ColorScheme.dark);
+    property <bool> dialog-open: App.dialog.open;
+    property <bool> update-open: App.update.open;
+
+    title: "OfficeGo";
+    icon: @image-url("../assets/128x128.png");
+    no-frame: true;
+    preferred-width: 1016px;
+    preferred-height: 700px;
+    min-width: 960px;
+    min-height: 640px;
+    background: Theme.color-background;
+    default-font-family: Theme.font-family;
+    default-font-size: Theme.text-base;
+
+    changed dark => { Theme.dark = self.dark; }
+    changed dialog-open => {
+        if !self.dialog-open {
+            self.refocus();
+        }
+    }
+    changed update-open => {
+        if !self.update-open {
+            self.refocus();
+        }
+    }
+
+    function refocus() {
+        if self.update-open {
+            update.grab();
+        } else {
+            keys.focus();
+        }
+    }
+
+    init => {
+        Theme.dark = self.dark;
+        keys.focus();
+    }
+
+    keys := FocusScope {
+        key-pressed(event) => {
+            if App.shortcut(event.text, event.modifiers.control, event.modifiers.alt, event.modifiers.shift, event.modifiers.meta) {
+                return accept;
+            }
+            reject
+        }
+
+        VerticalLayout {
+            TitleBar { }
+            HorizontalLayout {
+                Sidebar { }
+                Rectangle {
+                    horizontal-stretch: 1;
+                    border-radius: Theme.radius-xl;
+                    border-width: Theme.border-hairline;
+                    border-color: Theme.color-line;
+                    background: Theme.color-panel;
+                    drop-shadow-blur: Theme.shadow-card-blur;
+                    drop-shadow-offset-y: Theme.shadow-card-offset;
+                    drop-shadow-color: Theme.shadow-card-color;
+                    clip: true;
+
+                    VerticalLayout {
+                        Flickable {
+                            vertical-stretch: 1;
+                            content-height: max(self.height, content.preferred-height);
+
+                            content := VerticalLayout {
+                                width: parent.width;
+                                padding-left: Theme.space-8;
+                                padding-right: Theme.space-8;
+                                padding-top: Theme.space-6;
+                                padding-bottom: Theme.space-6;
+                                alignment: start;
+
+                                if App.load-error != "": NoticeBox {
+                                    tone: "error";
+                                    text: I18n.t("errors:loadTitle") + " " + App.load-error;
+                                }
+                                if App.load-error == "" && !App.ready && App.screen != "help" && App.screen != "settings": Skeleton { }
+                                if App.ready && App.screen == "home": Home { }
+                                if App.ready && App.screen == "install": Install { }
+                                if App.ready && App.screen == "activate": Activate { }
+                                if App.ready && App.screen == "machine": Machine { }
+                                if App.ready && App.screen == "tools": Tools { }
+                                if App.screen == "help": Help { }
+                                if App.screen == "settings": Settings { }
+                            }
+                        }
+                        Footer { }
+                    }
+
+                    FlashToast {
+                        y: parent.height - Theme.size-footer - Theme.space-3 - self.height;
+                    }
+                }
+                Rectangle { width: Theme.space-3; }
+            }
+            Rectangle { height: Theme.space-3; }
+        }
+    }
+
+    update := UpdateLayer { }
+    DialogLayer { }
+    if !App.maximized: ResizeEdges { }
+}

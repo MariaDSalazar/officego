@@ -1,0 +1,67 @@
+import { Theme } from "theme.slint";
+import { IconSet } from "@lucide";
+import { I18n } from "i18n.slint";
+import { App } from "state.slint";
+import { ActionRow, NoticeBox, SectionTitle } from "widgets.slint";
+
+export component Tools inherits VerticalLayout {
+    spacing: Theme.space-3;
+    alignment: start;
+
+    SectionTitle {
+        text: I18n.t("tools:maintenance");
+        first: true;
+    }
+    ActionRow {
+        label: "R";
+        tint: Theme.color-accent;
+        title: I18n.t("tools:repairTitle");
+        description: I18n.t("tools:repairDescription");
+        action: I18n.t("tools:run");
+        enabled: !App.busy && App.office.present;
+        clicked => { App.quick("repair"); }
+    }
+    ActionRow {
+        label: "D";
+        tint: Theme.color-success;
+        title: I18n.t("tools:offlineTitle");
+        description: I18n.t("tools:offlineDescription");
+        action: I18n.t("tools:run");
+        enabled: !App.busy;
+        clicked => { App.quick("offline"); }
+    }
+    ActionRow {
+        label: "X";
+        tint: Theme.color-accent;
+        title: I18n.t("tools:configurationTitle");
+        description: I18n.t("tools:configurationDescription");
+        action: I18n.t("tools:view");
+        clicked => { App.quick("configuration"); }
+    }
+    ActionRow {
+        label: "L";
+        tint: Theme.color-textMuted;
+        title: I18n.t("tools:workFolderTitle");
+        description: I18n.t("tools:workFolderDescription");
+        action: I18n.t("tools:open");
+        clicked => { App.quick("workFolder"); }
+    }
+    SectionTitle {
+        text: I18n.t("tools:uninstallSection");
+    }
+    ActionRow {
+        icon: IconSet.Trash2;
+        has-icon: true;
+        tint: Theme.color-danger;
+        title: I18n.t("tools:uninstallTitle");
+        description: I18n.t("tools:uninstallDescription");
+        action: I18n.t("tools:uninstallStart");
+        danger: true;
+        enabled: !App.busy && App.office.present;
+        clicked => { App.quick("uninstall"); }
+    }
+    NoticeBox {
+        tone: "error";
+        text: I18n.tv("tools:uninstallNote", [{ name: "word", value: I18n.t("tools:uninstallWord") }]);
+    }
+}

@@ -1,0 +1,288 @@
+import { Arg } from "i18n.slint";
+
+export struct OfficeAppItem {
+    key: string,
+    name: string,
+    abbreviation: string,
+    tint: color,
+}
+
+export struct ProductItem {
+    key: string,
+    name: string,
+    abbreviation: string,
+    tint: color,
+    classic: bool,
+    fits: bool,
+    recommended: bool,
+}
+
+export struct MachineSummary {
+    os: string,
+    ram-gb: float,
+    free-gb: float,
+    admin: bool,
+    healthy: bool,
+}
+
+export struct InstalledOffice {
+    present: bool,
+    has-product: bool,
+    product-name: string,
+    product-abbreviation: string,
+    product-tint: color,
+    suite: string,
+    version: string,
+    bits: string,
+    language: string,
+    apps: [OfficeAppItem],
+    app-names: [string],
+    add-ons: [string],
+}
+
+export struct Notice {
+    tone: string,
+    key: string,
+    args: [Arg],
+}
+
+export struct FooterAction {
+    key: string,
+    variant: string,
+    download: bool,
+    enabled: bool,
+}
+
+export struct DialogView {
+    open: bool,
+    title: string,
+    message: string,
+    lines: [string],
+    code: string,
+    tone: string,
+    confirm: string,
+    cancel: string,
+    has-input: bool,
+    input-label: string,
+    input-placeholder: string,
+    expected: string,
+    extra-id: string,
+    extra-label: string,
+}
+
+export struct UpdateView {
+    open: bool,
+    title: string,
+    versions: string,
+    highlights: [string],
+    downloading: bool,
+    percent: float,
+    status: string,
+    error: string,
+    action: string,
+    notes-url: string,
+}
+
+export struct FlashView {
+    visible: bool,
+    text: string,
+    tone: string,
+}
+
+export struct Choice {
+    value: string,
+    label: string,
+}
+
+export struct Pick {
+    key: string,
+    name: string,
+    abbreviation: string,
+    tint: color,
+    available: bool,
+    selected: bool,
+}
+
+export struct ProductRow {
+    items: [ProductItem],
+}
+
+export struct PickRow {
+    items: [Pick],
+}
+
+export struct HardwareRow {
+    name: string,
+    value: string,
+}
+
+export struct HardwareCard {
+    title: string,
+    subtitle: string,
+    label: string,
+    tone: string,
+    tint: color,
+    rows: [HardwareRow],
+    has-usage: bool,
+    percent: float,
+    usage-tone: string,
+    caption: string,
+}
+
+export struct HardwareCardRow {
+    items: [HardwareCard],
+}
+
+export struct Author {
+    name: string,
+    user: string,
+    role: string,
+    profile: string,
+}
+
+export struct Link {
+    id: string,
+    url: string,
+    address: string,
+}
+
+export struct Shortcut {
+    keys: [string],
+    label: string,
+}
+
+export struct ShortcutRow {
+    items: [Shortcut],
+}
+
+export struct XmlToken {
+    kind: string,
+    text: string,
+}
+
+export struct XmlLine {
+    tokens: [XmlToken],
+}
+
+export struct InstallView {
+    step: string,
+    product: string,
+    product-name: string,
+    suite: bool,
+    edition: string,
+    edition-name: string,
+    language: string,
+    bits: string,
+    editions: [Choice],
+    edition-names: [string],
+    edition-index: int,
+    languages: [string],
+    language-names: [string],
+    language-index: int,
+    app-rows: [PickRow],
+    add-on-rows: [PickRow],
+    add-on-weight-gb: float,
+    download-gb: float,
+    chosen: [string],
+}
+
+export struct StepRow {
+    step: string,
+    status: string,
+    hint: string,
+    time: string,
+    percent: float,
+    show-bar: bool,
+}
+
+export struct JobView {
+    active: bool,
+    action: string,
+    phase: string,
+    product-name: string,
+    lead: string,
+    ring-value: string,
+    ring-caption: string,
+    percent: float,
+    known: bool,
+    steps: [StepRow],
+}
+
+export global App {
+    out property <int> product-columns: 3;
+    out property <int> app-columns: 4;
+    out property <int> hardware-columns: 2;
+    out property <int> shortcut-columns: 2;
+    in property <bool> ready;
+    in property <string> version;
+    in property <[Choice]> languages;
+    in property <[Choice]> themes;
+    in property <bool> check-on-start: true;
+    in property <bool> checking-update;
+    in property <string> update-version;
+    in property <[Author]> authors;
+    in property <[Link]> links;
+    in property <[ShortcutRow]> shortcut-rows;
+    in property <string> load-error;
+    in property <string> screen: "home";
+    in property <bool> busy;
+    in property <string> theme: "system";
+    in property <bool> maximized;
+    in property <MachineSummary> machine;
+    in property <InstalledOffice> office;
+    in property <string> license-state: "checking";
+    in property <string> license-name;
+    in property <ProductItem> recommended;
+    in property <string> recommendation-reason;
+    in property <string> recommended-edition;
+    in property <[HardwareCardRow]> hardware-rows;
+    in property <[Notice]> notices;
+    in property <[FooterAction]> back-actions;
+    in property <[FooterAction]> forward-actions;
+    in property <string> note;
+    in property <bool> show-bar;
+    in property <float> progress;
+    in property <bool> progress-known: true;
+    in property <DialogView> dialog;
+    in property <FlashView> flash;
+    in property <string> update-label;
+    in property <UpdateView> update;
+    in property <[ProductRow]> product-rows;
+    in property <InstallView> install;
+    in property <[XmlLine]> xml;
+    in property <string> xml-failure;
+    in property <bool> xml-copied;
+    in property <JobView> job;
+
+    callback go(string);
+    callback set-theme(string);
+    callback set-language(string);
+    callback set-check-on-start(bool);
+    callback check-update-now();
+    callback open-link(string);
+    callback shortcut(string, bool, bool, bool, bool) -> bool;
+    callback cycle-theme();
+    callback footer-action(string);
+    callback choose-recommended();
+    callback start-install();
+    callback quick(string);
+    callback relaunch-as-admin();
+    callback open-update();
+    callback close-update();
+    callback skip-update();
+    callback install-update();
+    callback answer(string, bool);
+    callback install-step(string);
+    callback choose-product(string);
+    callback choose-edition(string);
+    callback choose-language(string);
+    callback choose-bits(string);
+    callback toggle-app(string);
+    callback toggle-add-on(string);
+    callback copy-xml();
+    callback drag();
+    callback minimize();
+    callback toggle-maximize();
+    callback resize(string);
+    callback close();
+}

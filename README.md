@@ -40,7 +40,8 @@ script de PowerShell que funciona hasta en el portátil más viejo.</p>
 - **Atajos de teclado** (Ctrl y un número para cada pantalla, F5 para revisar de nuevo el equipo) y avisos cortos en vez
   de ventanas cuando algo sale bien.
 
-**2.6.1:** si Microsoft no activa Office tras poner la clave, ahora se avisa con el motivo. **2.5.0:** la app vuelve a
+**3.0.0:** la app de escritorio, rehecha en Slint y Rust: un solo proceso de unos 10 MB en vez de siete que sumaban
+unos 200 MB, y ya no necesita WebView2. **2.6.1:** si Microsoft no activa Office tras poner la clave, ahora se avisa con el motivo. **2.5.0:** la app vuelve a
 abrir en equipos sin Office, descarga con avance real que se puede detener, Instalar en tres pasos con el
 `configuration.xml` a la vista, y tema claro y oscuro con Mica. **2.4.0:** app de escritorio nueva en Svelte 5 y Rust,
 clave de producto, reparar e instalador sin conexión en la app, Office 2016 y 2013 de 32 bits y Office 2019 a 365 bien
@@ -94,7 +95,7 @@ semántico](https://semver.org/lang/es/): el tercer número sube con arreglos y 
 Mira el equipo con WMI => elige la versión con los requisitos de Microsoft => arma el `configuration.xml` con lo que
 marcaste => baja el instalador oficial de `officecdn.microsoft.com` (o de `c2rsetup.officeapps.live.com` para 2016 y
 2013) => Microsoft instala Office => lo activas con tu clave o con MAS. La app de escritorio y la versión PowerShell usan
-**el mismo motor** (`src/*.ps1`): en la app, Rust lo lanza y Svelte pinta lo que responde, paso a paso. En la app,
+**el mismo motor** (`src/*.ps1`): en la app, Rust lo lanza y Slint pinta lo que responde, paso a paso. En la app,
 2019, 2021, 2024 y 365 van en dos tiempos: `setup.exe /download` deja Office en `%TEMP%\OfficeGo` midiendo en el disco
 cuánto lleva, y `setup.exe /configure` lo instala desde ahí.
 
@@ -177,8 +178,7 @@ Con `irm | iex` no se pueden pasar opciones; por eso se usa `[scriptblock]::Crea
 | Office **2016** y **2013** | Windows 7 SP1 o superior |
 
 Requisitos de OfficeGo: Windows 10 u 11, permisos de administrador, 5 GB libres en la unidad del sistema e internet (o
-un instalador sin conexión hecho antes). La app de escritorio usa WebView2, que viene con Windows 11 y Windows 10 al
-día; si falta, el instalador lo pone.
+un instalador sin conexión hecho antes).
 
 ## Preguntas frecuentes
 
@@ -223,7 +223,7 @@ No. OfficeGo necesita Windows 10 u 11, aunque Office 2016 y 2013 sí admitan sis
 ```
 officego/
 ├── src/                El motor y la versión PowerShell (catálogo, motor, recomendación, ventana y arranque)
-├── tauri/              La app de escritorio: Svelte 5 en src/, Rust en src-tauri/, textos en locales/
+├── app/                La app de escritorio: Rust en src/, Slint en ui/, textos en locales/, instalador en installer/
 ├── OfficeGo.ps1        Se genera con build.sh a partir de src/: no se edita a mano
 ├── test.ps1 y prueba-*.ps1   Pruebas de la versión PowerShell
 └── docs/               Tutorial, guía rápida y pruebas en máquina virtual
@@ -236,7 +236,7 @@ pwsh prueba-arranque.ps1               # que arranque por irm|iex y como archivo
 pwsh prueba-interfaz.ps1 -Factor 1.15  # que ninguna pantalla se solape, con letra más ancha
 ```
 
-La app tiene su guía en [`tauri/LEEME.md`](tauri/LEEME.md): lint, tipos, clippy y 38 pruebas de Rust, una de ellas
+La app tiene su guía en [`app/LEEME.md`](app/LEEME.md): formato, clippy y 22 pruebas de Rust, una de ellas
 contra el motor real. Una versión se publica subiendo la etiqueta `vX.Y.Z`; el CI lo comprueba todo en Windows y sube
 los archivos con [`CHANGELOG.md`](CHANGELOG.md) como notas.
 
@@ -246,8 +246,8 @@ los archivos con [`CHANGELOG.md`](CHANGELOG.md) como notas.
 
 | | | |
 |---|---|---|
-| <img src="https://github.com/DiegoFernandoLojanTenesaca.png" width="48"> | **[Diego Fernando Loján Tenesaca](https://github.com/DiegoFernandoLojanTenesaca)** · @DiegoFernandoLojanTenesaca | autor |
-| <img src="https://github.com/MariaDSalazar.png" width="48"> | **[María del Carmen Salazar Torres](https://github.com/MariaDSalazar)** · @MariaDSalazar | coautora |
+| <img src="https://github.com/xynitra.png" width="48"> | **[Xynitra](https://github.com/xynitra)** · @xynitra | desarrollo |
+| <img src="https://github.com/MariaDSalazar.png" width="48"> | **[María del Carmen Salazar Torres](https://github.com/MariaDSalazar)** · @MariaDSalazar | colaboración |
 
 Gracias a Microsoft por la [Office Deployment Tool](https://learn.microsoft.com/microsoft-365-apps/deploy/overview-office-deployment-tool),
 a [MAS](https://github.com/massgravel/Microsoft-Activation-Scripts) y a la comunidad de [massgrave.dev](https://massgrave.dev),
@@ -264,10 +264,10 @@ educativos y para administrar equipos propios. Úsalo bajo tu responsabilidad. L
 ## English
 
 **OfficeGo** installs Microsoft Office on Windows 10 and 11 straight from Microsoft's servers. It checks your computer,
-recommends the version that fits it, and installs exactly the apps you tick. It comes as a desktop app (Svelte 5 and
+recommends the version that fits it, and installs exactly the apps you tick. It comes as a desktop app (Slint and
 Rust, Spanish and English, light and dark, real download progress that can be paused, updates itself) and as a
-PowerShell script that runs even on old laptops, with an unattended mode for classrooms. By
-**@DiegoFernandoLojanTenesaca** and **@MariaDSalazar**.
+PowerShell script that runs even on old laptops, with an unattended mode for classrooms. Made by
+**@xynitra**, with **@MariaDSalazar** as collaborator.
 
 - **Recommends a version:** reads Windows, memory, disk and graphics, and applies Microsoft's published requirements.
 - **Six Office versions:** Microsoft 365, 2024, 2021, 2019, 2016 and 2013 with their editions, plus Visio and Project.

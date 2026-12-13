@@ -1,0 +1,242 @@
+import { Theme } from "theme.slint";
+import { IconSet } from "@lucide";
+import { AboutSlint } from "std-widgets.slint";
+import { I18n } from "i18n.slint";
+import { App } from "state.slint";
+import { Glyph, SectionTitle } from "widgets.slint";
+
+component LinkCard inherits Rectangle {
+    in property <string> label;
+    callback clicked();
+
+    border-radius: Theme.radius-xl;
+    border-width: Theme.border-hairline;
+    border-color: touch.has-hover ? Theme.color-accentHover : Theme.color-line;
+    background: Theme.color-raised;
+    accessible-role: button;
+    accessible-label: label;
+    accessible-action-default => { clicked(); }
+
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+
+    HorizontalLayout {
+        padding-left: Theme.space-4;
+        padding-right: Theme.space-4;
+        padding-top: Theme.space-3;
+        padding-bottom: Theme.space-3;
+        spacing: Theme.space-3;
+
+        @children
+    }
+}
+
+component Chip inherits Rectangle {
+    in property <string> text;
+
+    border-radius: Theme.radius-xl;
+    border-width: Theme.border-hairline;
+    border-color: Theme.color-line;
+    background: Theme.color-raised;
+
+    HorizontalLayout {
+        padding-left: Theme.space-4;
+        padding-right: Theme.space-4;
+        padding-top: Theme.space-3;
+        padding-bottom: Theme.space-3;
+
+        Text {
+            text: root.text;
+            color: Theme.color-text;
+            font-size: Theme.text-sm;
+        }
+    }
+}
+
+export component Help inherits VerticalLayout {
+    property <[string]> questions: ["noStart", "downloadFails", "frozen", "offlineInstall"];
+    property <[string]> pledges: ["openSource", "noTelemetry", "noAds"];
+
+    spacing: Theme.space-3;
+    alignment: start;
+
+    HorizontalLayout {
+        spacing: Theme.space-5;
+        padding-bottom: Theme.space-2;
+
+        VerticalLayout {
+            alignment: center;
+
+            Image {
+                source: @image-url("../assets/logo.svg");
+                width: Theme.size-heroLogo;
+                height: Theme.size-heroLogo;
+            }
+        }
+        VerticalLayout {
+            horizontal-stretch: 1;
+            spacing: Theme.space-1;
+            alignment: center;
+
+            Text {
+                text: I18n.tv("help:title", [{ name: "version", value: App.version }]);
+                color: Theme.color-text;
+                font-family: Theme.font-display;
+                font-size: Theme.text-3xl;
+                font-weight: 600;
+                letter-spacing: Theme.tracking-tight;
+            }
+            Text {
+                text: I18n.t("help:subtitle");
+                color: Theme.color-textMuted;
+                font-size: Theme.text-lg;
+                wrap: word-wrap;
+            }
+        }
+    }
+    SectionTitle {
+        text: I18n.t("help:authors");
+        first: true;
+    }
+    HorizontalLayout {
+        spacing: Theme.space-3;
+
+        for author in App.authors: LinkCard {
+            horizontal-stretch: 1;
+            preferred-width: 0;
+            label: author.name;
+            clicked => { App.open-link(author.profile); }
+
+            VerticalLayout {
+                spacing: Theme.space-1;
+
+                Text {
+                    text: author.name;
+                    color: Theme.color-text;
+                    font-size: Theme.text-sm;
+                    font-weight: 700;
+                    wrap: word-wrap;
+                }
+                Text {
+                    text: I18n.t("help:roles." + author.role);
+                    color: Theme.color-accent;
+                    font-size: Theme.text-sm;
+                    font-weight: 700;
+                }
+                Text {
+                    text: "@" + author.user;
+                    color: Theme.color-textMuted;
+                    font-size: Theme.text-sm;
+                }
+            }
+        }
+    }
+    SectionTitle {
+        text: I18n.t("help:links");
+    }
+    for link in App.links: LinkCard {
+        label: I18n.t("help:linkNames." + link.id);
+        clicked => { App.open-link(link.url); }
+
+        VerticalLayout {
+            horizontal-stretch: 1;
+            spacing: Theme.space-1;
+
+            Text {
+                text: I18n.t("help:linkNames." + link.id);
+                color: Theme.color-text;
+                font-size: Theme.text-sm;
+                font-weight: 700;
+            }
+            Text {
+                text: link.address;
+                color: Theme.color-textMuted;
+                font-size: Theme.text-sm;
+            }
+        }
+        Glyph {
+            icon: IconSet.ExternalLink;
+            size: Theme.text-lg;
+            stroke: Theme.color-accent;
+        }
+    }
+    SectionTitle {
+        text: I18n.t("help:questions");
+    }
+    for question[index] in root.questions: Rectangle {
+        border-radius: Theme.radius-xl;
+        border-width: Theme.border-hairline;
+        border-color: Theme.color-line;
+        background: Theme.color-raised;
+
+        VerticalLayout {
+            padding-left: Theme.space-4;
+            padding-right: Theme.space-4;
+            padding-top: Theme.space-3;
+            padding-bottom: Theme.space-3;
+            spacing: Theme.space-1;
+
+            HorizontalLayout {
+                spacing: Theme.space-2;
+
+                VerticalLayout {
+                    alignment: center;
+
+                    Rectangle {
+                        width: Theme.size-badgeSm;
+                        height: self.width;
+                        border-radius: self.width / 2;
+                        background: Theme.color-accentSoft;
+
+                        Text {
+                            text: index + 1;
+                            color: Theme.color-accent;
+                            font-size: Theme.text-sm;
+                            font-weight: 700;
+                        }
+                    }
+                }
+                Text {
+                    horizontal-stretch: 1;
+                    text: I18n.t("help:faq." + question + ".question");
+                    color: Theme.color-text;
+                    font-size: Theme.text-md;
+                    font-weight: 700;
+                    vertical-alignment: center;
+                    wrap: word-wrap;
+                }
+            }
+            HorizontalLayout {
+                padding-left: Theme.space-8;
+
+                Text {
+                    text: I18n.t("help:faq." + question + ".answer");
+                    color: Theme.color-textMuted;
+                    font-size: Theme.text-sm;
+                    wrap: word-wrap;
+                }
+            }
+        }
+    }
+    SectionTitle {
+        text: I18n.t("help:license");
+    }
+    HorizontalLayout {
+        spacing: Theme.space-2;
+        alignment: start;
+
+        for pledge in root.pledges: Chip {
+            text: I18n.t("help:pledges." + pledge);
+        }
+    }
+    SectionTitle {
+        text: I18n.t("help:madeWith");
+    }
+    HorizontalLayout {
+        alignment: start;
+
+        AboutSlint { }
+    }
+}

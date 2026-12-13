@@ -213,14 +213,6 @@ activar ni reparar nada. También vale **clic derecho** sobre OfficeGo →
 Cuando salga una versión nueva, la barra lateral muestra **Nueva versión** y se
 actualiza desde ahí, sin desinstalar nada.
 
-> **Si dice que falta WebView2:** Windows 11 lo trae de serie y Windows 10 al día
-> también. Si su equipo no lo tiene, se baja gratis de Microsoft en
-> <https://developer.microsoft.com/microsoft-edge/webview2/>, opción
-> **Evergreen Standalone Installer** de x64. Es cosa de un minuto.
->
-> Si no quiere instalar nada más, la [Ruta A](#3--ruta-a--el-comando-de-una-línea)
-> no necesita WebView2.
-
 **Siga en el apartado 6.**
 
 ---

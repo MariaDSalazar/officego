@@ -1,0 +1,325 @@
+import { Theme } from "theme.slint";
+import { Icon, IconSet, IconDisplay } from "@lucide";
+import { Choice } from "state.slint";
+
+export component Glyph inherits VerticalLayout {
+    in property <Icon> icon;
+    in property <length> size;
+    in property <brush> stroke;
+    in property <float> stroke-width: 2;
+
+    alignment: center;
+
+    IconDisplay {
+        icon: root.icon;
+        size: root.size;
+        stroke: root.stroke;
+        stroke-width: root.stroke-width;
+    }
+}
+
+export component Button inherits Rectangle {
+    in property <string> text;
+    in property <string> variant: "primary";
+    in property <Icon> icon;
+    in property <bool> has-icon;
+    in property <bool> enabled: true;
+    callback clicked();
+
+    property <color> fill: variant == "primary" ? Theme.color-accent : variant == "caution" ? Theme.color-caution : variant == "danger" ? Theme.color-dangerSoft : Theme.color-panel;
+    property <color> ink: variant == "primary" || variant == "caution" ? Theme.color-textOnAccent : variant == "danger" ? Theme.color-danger : Theme.color-text;
+    property <color> edge: variant == "ghost" ? (touch.has-hover && enabled ? Theme.color-accentHover : Theme.color-line) : variant == "danger" ? Theme.color-dangerLine : transparent;
+
+    horizontal-stretch: 0;
+    border-radius: Theme.radius-lg;
+    border-width: Theme.border-hairline;
+    border-color: edge;
+    background: touch.has-hover && enabled ? fill.brighter(0.06) : fill;
+    opacity: enabled ? 1 : 0.45;
+    accessible-role: button;
+    accessible-label: text;
+    accessible-action-default => { if enabled { clicked(); } }
+
+    touch := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: root.enabled ? pointer : default;
+        clicked => { root.clicked(); }
+    }
+
+    HorizontalLayout {
+        padding-left: Theme.space-5;
+        padding-right: Theme.space-5;
+        padding-top: Theme.space-3;
+        padding-bottom: Theme.space-3;
+        spacing: Theme.space-2;
+        alignment: center;
+
+        if has-icon: Glyph {
+            icon: root.icon;
+            size: Theme.text-xl;
+            stroke: root.ink;
+        }
+        Text {
+            text: root.text;
+            color: root.ink;
+            font-size: Theme.text-md;
+            font-weight: 600;
+            vertical-alignment: center;
+        }
+    }
+}
+
+export component Badge inherits Rectangle {
+    in property <string> label;
+    in property <Icon> icon;
+    in property <bool> has-icon;
+    in property <color> tint;
+    in property <string> size: "md";
+    in property <bool> soft;
+    in property <bool> round;
+
+    width: size == "sm" ? Theme.size-badgeSm : size == "md" ? Theme.size-badgeMd : size == "lg" ? Theme.size-badgeLg : Theme.size-badgeXl;
+    height: self.width;
+    border-radius: round ? self.width / 2 : size == "sm" ? Theme.radius-sm : size == "md" ? Theme.radius-md : size == "lg" ? Theme.radius-lg : Theme.radius-xl;
+    background: soft ? tint.with-alpha(0.14) : tint;
+
+    if has-icon: IconDisplay {
+        icon: root.icon;
+        size: root.size == "sm" ? Theme.text-sm : root.size == "md" ? Theme.text-xl : Theme.text-2xl;
+        stroke: root.soft ? root.tint : Theme.color-onBrand;
+    }
+    if !has-icon: Text {
+        text: root.label;
+        color: root.soft ? root.tint : Theme.color-onBrand;
+        font-size: root.size == "sm" ? Theme.text-sm : root.size == "md" ? Theme.text-md : Theme.text-xl;
+        font-weight: 700;
+    }
+}
+
+export component Year inherits HorizontalLayout {
+    in property <string> key;
+    in property <color> tint;
+
+    spacing: Theme.space-3;
+    alignment: start;
+
+    Rectangle {
+        width: Theme.size-yearBar;
+        height: Theme.text-display * 0.8;
+        border-radius: self.width / 2;
+        background: root.tint;
+    }
+    Text {
+        text: root.key;
+        color: Theme.color-text;
+        font-family: Theme.font-display;
+        font-size: Theme.text-display;
+        font-weight: 600;
+        letter-spacing: Theme.tracking-tight;
+        vertical-alignment: center;
+    }
+}
+
+export component NoticeBox inherits Rectangle {
+    in property <string> tone: "info";
+    in property <string> text;
+
+    border-radius: Theme.radius-lg;
+    background: tone == "warn" ? Theme.color-warningSoft : tone == "error" ? Theme.color-dangerSoft : tone == "ok" ? Theme.color-successSoft : Theme.color-accentSoft;
+    accessible-role: AccessibleRole.text;
+    accessible-label: text;
+
+    HorizontalLayout {
+        padding-left: Theme.space-4;
+        padding-right: Theme.space-4;
+        padding-top: Theme.space-3;
+        padding-bottom: Theme.space-3;
+
+        Text {
+            text: root.text;
+            wrap: word-wrap;
+            font-size: Theme.text-base;
+            color: root.tone == "warn" ? Theme.color-warning : root.tone == "error" ? Theme.color-danger : root.tone == "ok" ? Theme.color-success : Theme.color-accent;
+        }
+    }
+}
+
+export component Panel inherits Rectangle {
+    in property <bool> tinted;
+    in property <bool> classic;
+
+    border-radius: Theme.radius-xl;
+    border-width: Theme.border-hairline;
+    border-color: classic ? Theme.color-warningStrong : tinted ? Theme.color-accentLine : Theme.color-line;
+    background: classic ? Theme.color-warningSoft : tinted ? Theme.color-accentTint : Theme.color-raised;
+
+    VerticalLayout {
+        padding: Theme.space-5;
+        spacing: Theme.space-4;
+        alignment: start;
+
+        @children
+    }
+}
+
+export component Shimmer inherits Rectangle {
+    in property <length> radius: Theme.radius-lg;
+    property <float> phase;
+
+    border-radius: radius;
+    background: @linear-gradient(90deg, Theme.color-raised 0%, Theme.color-lineSoft 50%, Theme.color-raised 100%);
+    opacity: 0.6 + 0.4 * phase;
+    animate phase { duration: Theme.motion-shimmer; iteration-count: -1; direction: alternate; easing: ease-in-out; }
+    init => { phase = 1; }
+}
+
+export component SectionTitle inherits VerticalLayout {
+    in property <string> text;
+    in property <bool> first;
+
+    padding-top: first ? 0 : Theme.space-3;
+
+    Text {
+        text: root.text;
+        color: Theme.color-textMuted;
+        font-size: Theme.text-md;
+        font-weight: 600;
+    }
+}
+
+export component Meter inherits Rectangle {
+    in property <float> percent;
+    in property <color> tint: Theme.color-accent;
+
+    height: Theme.size-meter;
+    border-radius: self.height / 2;
+    background: Theme.color-lineSoft;
+    clip: true;
+    accessible-role: progress-indicator;
+    accessible-value: percent;
+
+    Rectangle {
+        x: 0;
+        width: parent.width * clamp(root.percent, 0, 100) / 100;
+        border-radius: parent.border-radius;
+        background: root.tint;
+        animate width { duration: Theme.motion-fast; }
+    }
+}
+
+export component ActionRow inherits Rectangle {
+    in property <string> label;
+    in property <Icon> icon;
+    in property <bool> has-icon;
+    in property <color> tint;
+    in property <string> title;
+    in property <string> description;
+    in property <string> action;
+    in property <bool> danger;
+    in property <bool> enabled: true;
+    callback clicked();
+
+    border-radius: Theme.radius-xl;
+    border-width: Theme.border-hairline;
+    border-color: danger ? Theme.color-dangerLine : Theme.color-line;
+    background: Theme.color-raised;
+
+    HorizontalLayout {
+        padding: Theme.space-4;
+        spacing: Theme.space-4;
+
+        VerticalLayout {
+            alignment: center;
+
+            Badge {
+                label: root.label;
+                icon: root.icon;
+                has-icon: root.has-icon;
+                tint: root.tint;
+                size: "lg";
+                soft: true;
+            }
+        }
+        VerticalLayout {
+            horizontal-stretch: 1;
+            spacing: Theme.space-1;
+            alignment: center;
+
+            Text {
+                text: root.title;
+                color: Theme.color-text;
+                font-size: Theme.text-lg;
+                font-weight: 600;
+                wrap: word-wrap;
+            }
+            Text {
+                text: root.description;
+                color: Theme.color-textMuted;
+                font-size: Theme.text-sm;
+                wrap: word-wrap;
+            }
+        }
+        VerticalLayout {
+            alignment: center;
+
+            Button {
+                text: root.action;
+                variant: root.danger ? "danger" : "ghost";
+                enabled: root.enabled;
+                clicked => { root.clicked(); }
+            }
+        }
+    }
+}
+
+export component Segmented inherits Rectangle {
+    in property <[Choice]> options;
+    in property <string> value;
+    in property <bool> enabled: true;
+    callback picked(string);
+
+    border-radius: Theme.radius-lg;
+    border-width: Theme.border-hairline;
+    border-color: Theme.color-line;
+    background: Theme.color-raised;
+
+    HorizontalLayout {
+        padding: Theme.space-1;
+        spacing: Theme.space-1;
+
+        for option in root.options: segment := Rectangle {
+            property <bool> on: option.value == root.value;
+
+            horizontal-stretch: 1;
+            border-radius: Theme.radius-md;
+            background: on ? Theme.color-panel : transparent;
+            drop-shadow-blur: on ? Theme.shadow-card-blur : 0;
+            drop-shadow-offset-y: Theme.shadow-card-offset;
+            drop-shadow-color: Theme.shadow-card-color;
+            accessible-role: button;
+            accessible-checked: on;
+            accessible-label: option.label;
+            accessible-action-default => { if root.enabled { root.picked(option.value); } }
+
+            option-touch := TouchArea {
+                enabled: root.enabled;
+                clicked => { root.picked(option.value); }
+            }
+
+            HorizontalLayout {
+                padding-top: Theme.space-2;
+                padding-bottom: Theme.space-2;
+                padding-left: Theme.space-1;
+                padding-right: Theme.space-1;
+
+                Text {
+                    text: option.label;
+                    horizontal-alignment: center;
+                    color: segment.on || option-touch.has-hover ? Theme.color-text : Theme.color-textMuted;
+                    font-size: Theme.text-base;
+                    font-weight: segment.on ? 600 : 400;
+                }
+            }
+        }
+    }
+}

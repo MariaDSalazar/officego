@@ -1,0 +1,212 @@
+import { Theme } from "theme.slint";
+import { Icon, IconSet } from "@lucide";
+import { App } from "state.slint";
+import { Button, Glyph } from "widgets.slint";
+
+export component Modal inherits Rectangle {
+    in property <string> title;
+    in property <Icon> icon;
+    in property <brush> tint;
+    callback escape();
+    callback enter();
+
+    public function grab() {
+        keys.focus();
+    }
+
+    background: Theme.color-backdrop;
+
+    TouchArea { }
+
+    keys := FocusScope {
+        key-pressed(event) => {
+            if event.text == Key.Escape {
+                root.escape();
+                return accept;
+            }
+            if event.text == Key.Return {
+                root.enter();
+                return accept;
+            }
+            reject
+        }
+    }
+
+    Rectangle {
+        width: min(parent.width - 2 * Theme.space-6, Theme.size-dialog);
+        height: min(parent.height - 2 * Theme.space-6, body.preferred-height);
+        border-radius: Theme.radius-xl;
+        background: Theme.color-panel;
+        drop-shadow-blur: Theme.shadow-raised-blur;
+        drop-shadow-offset-y: Theme.shadow-raised-offset;
+        drop-shadow-color: Theme.shadow-raised-color;
+        accessible-role: groupbox;
+        accessible-label: root.title;
+
+        body := VerticalLayout {
+            padding: Theme.space-6;
+            spacing: Theme.space-3;
+
+            HorizontalLayout {
+                spacing: Theme.space-3;
+
+                Glyph {
+                    icon: root.icon;
+                    size: Theme.space-5;
+                    stroke: root.tint;
+                }
+                Text {
+                    horizontal-stretch: 1;
+                    text: root.title;
+                    color: Theme.color-text;
+                    font-size: Theme.text-xl;
+                    font-weight: 600;
+                    wrap: word-wrap;
+                }
+            }
+            @children
+        }
+    }
+}
+
+export component DialogLayer inherits Modal {
+    property <bool> open: App.dialog.open;
+    property <string> text;
+    property <bool> ready: !App.dialog.has-input || (App.dialog.expected != "" ? text == App.dialog.expected : text != "");
+
+    function confirm() {
+        if ready {
+            App.answer(App.dialog.has-input ? text : "", true);
+        }
+    }
+
+    function cancel() {
+        if App.dialog.cancel != "" {
+            App.answer("", false);
+        }
+    }
+
+    visible: open;
+    title: App.dialog.title;
+    icon: App.dialog.tone == "warn" ? IconSet.TriangleAlert : App.dialog.tone == "danger" ? IconSet.CircleAlert : IconSet.Info;
+    tint: App.dialog.tone == "warn" ? Theme.color-warningStrong : App.dialog.tone == "danger" ? Theme.color-danger : Theme.color-accent;
+    changed open => {
+        text = "";
+        if open {
+            self.grab();
+        }
+    }
+    escape => { cancel(); }
+    enter => { confirm(); }
+
+    if App.dialog.lines.length > 0: Rectangle {
+        border-radius: Theme.radius-md;
+        background: Theme.color-background;
+
+        VerticalLayout {
+            padding: Theme.space-3;
+            padding-left: Theme.space-5;
+            spacing: Theme.space-1;
+
+            for line in App.dialog.lines: Text {
+                text: line;
+                color: Theme.color-text;
+                font-weight: 700;
+                wrap: word-wrap;
+            }
+        }
+    }
+    if App.dialog.message != "": Text {
+        text: App.dialog.message;
+        color: Theme.color-textBody;
+        font-size: Theme.text-md;
+        wrap: word-wrap;
+    }
+    if App.dialog.code != "": Rectangle {
+        height: min(Theme.size-code, code.preferred-height + 2 * Theme.space-3);
+        border-radius: Theme.radius-md;
+        background: Theme.color-console;
+        clip: true;
+
+        Flickable {
+            content-height: code.preferred-height + 2 * Theme.space-3;
+
+            code := TextInput {
+                x: Theme.space-3;
+                y: Theme.space-3;
+                width: parent.width - 2 * Theme.space-3;
+                text: App.dialog.code;
+                read-only: true;
+                wrap: word-wrap;
+                color: Theme.color-consoleText;
+                font-family: Theme.font-mono;
+                font-size: Theme.text-sm;
+                single-line: false;
+            }
+        }
+    }
+    if App.dialog.has-input: VerticalLayout {
+        spacing: Theme.space-1;
+
+        Text {
+            text: App.dialog.input-label;
+            color: Theme.color-textMuted;
+            font-size: Theme.text-sm;
+            wrap: word-wrap;
+        }
+        Rectangle {
+            border-radius: Theme.radius-md;
+            border-width: Theme.border-regular;
+            border-color: input.has-focus ? Theme.color-accent : Theme.color-line;
+            background: Theme.color-panel;
+
+            HorizontalLayout {
+                padding-left: Theme.space-3;
+                padding-right: Theme.space-3;
+                padding-top: Theme.space-2;
+                padding-bottom: Theme.space-2;
+
+                Rectangle {
+                    input := TextInput {
+                        text <=> root.text;
+                        color: Theme.color-text;
+                        font-size: Theme.text-base;
+                        single-line: true;
+                        accessible-label: App.dialog.input-label;
+                        accepted => { root.confirm(); }
+                        init => { self.focus(); }
+                    }
+                    Text {
+                        x: input.x;
+                        visible: root.text == "";
+                        text: App.dialog.input-placeholder;
+                        color: Theme.color-textFaint;
+                        font-size: Theme.text-base;
+                    }
+                }
+            }
+        }
+    }
+    HorizontalLayout {
+        padding-top: Theme.space-2;
+        spacing: Theme.space-2;
+        alignment: end;
+
+        if App.dialog.extra-label != "": Button {
+            text: App.dialog.extra-label;
+            variant: "ghost";
+            clicked => { App.answer(App.dialog.extra-id, true); }
+        }
+        if App.dialog.cancel != "": Button {
+            text: App.dialog.cancel;
+            variant: "ghost";
+            clicked => { root.cancel(); }
+        }
+        Button {
+            text: App.dialog.confirm;
+            variant: App.dialog.tone == "danger" && App.dialog.cancel != "" ? "danger" : "primary";
+            enabled: root.ready;
+            clicked => { root.confirm(); }
+        }
+    }
+}

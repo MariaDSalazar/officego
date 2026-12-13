@@ -1,2 +1,6 @@
-- Se arregló que, al poner una clave de producto, OfficeGo dijera que Office terminaría de activarse solo cuando Microsoft no lo había activado: ahora avisa que no se activó y muestra lo que respondió Microsoft, en la versión de escritorio y en la de PowerShell.
-- Se cambió el aviso de clave rechazada para explicar que Office 2019, 2021 y 2024 instalados con OfficeGo son de volumen y no aceptan claves de caja ni de tienda, y que Microsoft 365 se activa iniciando sesión en Word.
+- Se rehízo la app de escritorio en Slint y Rust: abre un solo proceso que usa unos 10 MB de memoria, frente a los siete procesos y unos 200 MB de la 2.6, y ya no necesita WebView2.
+- Se mantuvieron el motor, las pantallas y los textos en español e inglés: Inicio, Instalar en tres pasos con el `configuration.xml` a la vista, Activar con su clave, Equipo, Herramientas, Ayuda y Ajustes.
+- Se cambió el instalador por uno propio que usa la misma carpeta y la misma entrada de «Agregar o quitar programas» que la 2.x, así que la 2.6 se actualiza encima sin desinstalar nada; al actualizar borra la caché de WebView2, que ya no se usa.
+- Se añadió el aviso «Abriendo el instalador…» al terminar de bajar una actualización, mientras Windows revisa el archivo.
+- Se quitó el fondo Mica de Windows 11: la ventana usa el color del tema.
+- El tema y el idioma elegidos en la 2.6 no pasan a la 3.0: empieza con los de Windows y se cambian en Ajustes.

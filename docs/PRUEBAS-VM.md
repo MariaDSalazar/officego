@@ -170,7 +170,6 @@ Baja `OfficeGo-setup.exe` del release.
 
 ### En un Windows 10 sin actualizar
 
-- [ ] Si falta WebView2, comprobar qué mensaje sale exactamente
 
 Ese es el punto flaco conocido de esta versión y conviene documentar el mensaje real.
 

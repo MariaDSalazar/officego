@@ -1,0 +1,39 @@
+import { Theme } from "theme.slint";
+import { IconSet } from "@lucide";
+import { I18n } from "i18n.slint";
+import { App } from "state.slint";
+import { ActionRow, SectionTitle } from "widgets.slint";
+
+export component Activate inherits VerticalLayout {
+    property <bool> activated: App.license-state == "activated";
+
+    spacing: Theme.space-3;
+    alignment: start;
+
+    SectionTitle {
+        text: I18n.t("activate:status");
+        first: true;
+    }
+    ActionRow {
+        icon: root.activated ? IconSet.Check : IconSet.CircleAlert;
+        has-icon: true;
+        tint: root.activated ? Theme.color-success : Theme.color-danger;
+        title: I18n.t("activate:states." + App.license-state);
+        description: App.license-name != "" ? App.license-name : I18n.t("activate:stateHints." + App.license-state);
+        action: I18n.t("activate:check");
+        enabled: App.license-state != "checking";
+        clicked => { App.footer-action("checkLicense"); }
+    }
+    SectionTitle {
+        text: I18n.t("activate:how");
+    }
+    ActionRow {
+        label: "K";
+        tint: Theme.color-accent;
+        title: I18n.t("activate:keyTitle");
+        description: I18n.t("activate:keyDescription");
+        action: I18n.t("activate:use");
+        enabled: !App.busy;
+        clicked => { App.quick("key"); }
+    }
+}

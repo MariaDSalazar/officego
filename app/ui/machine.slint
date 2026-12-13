@@ -1,0 +1,190 @@
+import { Theme } from "theme.slint";
+import { I18n } from "i18n.slint";
+import { App, HardwareCard } from "state.slint";
+import { Badge, Button, Meter, NoticeBox, SectionTitle } from "widgets.slint";
+
+component HardwareTile inherits Rectangle {
+    in property <HardwareCard> card;
+
+    pure function tone-color(tone: string) -> color {
+        tone == "accent" ? Theme.color-accent : tone == "danger" ? Theme.color-danger : tone == "success" ? Theme.color-success : tone == "muted" ? Theme.color-textMuted : root.card.tint
+    }
+
+    border-radius: Theme.radius-xl;
+    border-width: Theme.border-hairline;
+    border-color: Theme.color-line;
+    background: Theme.color-raised;
+
+    VerticalLayout {
+        padding: Theme.space-4;
+        spacing: Theme.space-1;
+        alignment: start;
+
+        HorizontalLayout {
+            spacing: Theme.space-3;
+            padding-bottom: Theme.space-1;
+
+            VerticalLayout {
+                alignment: center;
+
+                Badge {
+                    label: root.card.label;
+                    tint: root.tone-color(root.card.tone);
+                    soft: true;
+                }
+            }
+            VerticalLayout {
+                horizontal-stretch: 1;
+                alignment: center;
+
+                Text {
+                    text: root.card.title;
+                    color: Theme.color-text;
+                    font-size: Theme.text-md;
+                    font-weight: 600;
+                    overflow: elide;
+                }
+                Text {
+                    text: root.card.subtitle;
+                    color: Theme.color-textFaint;
+                    font-size: Theme.text-xs;
+                    overflow: elide;
+                }
+            }
+        }
+        for row in root.card.rows: HorizontalLayout {
+            spacing: Theme.space-2;
+            padding-top: Theme.space-1;
+            padding-bottom: Theme.space-1;
+
+            Text {
+                text: row.name;
+                color: Theme.color-textBody;
+                font-size: Theme.text-sm;
+            }
+            Text {
+                horizontal-stretch: 1;
+                text: row.value;
+                horizontal-alignment: right;
+                color: Theme.color-text;
+                font-size: Theme.text-sm;
+                font-weight: 700;
+                overflow: elide;
+            }
+        }
+        if root.card.has-usage: VerticalLayout {
+            padding-top: Theme.space-2;
+            spacing: Theme.space-1;
+
+            Meter {
+                percent: root.card.percent;
+                tint: root.tone-color(root.card.usage-tone);
+            }
+            Text {
+                text: root.card.caption;
+                color: Theme.color-textFaint;
+                font-size: Theme.text-xs;
+            }
+        }
+    }
+}
+
+export component Machine inherits VerticalLayout {
+    spacing: Theme.space-3;
+    alignment: start;
+
+    SectionTitle {
+        text: I18n.t("home:fits");
+        first: true;
+    }
+    Rectangle {
+        border-radius: Theme.radius-xl;
+        border-width: Theme.border-regular;
+        border-color: App.recommended.classic ? Theme.color-warningStrong : Theme.color-accent;
+        background: App.recommended.classic ? Theme.color-warningSoft : Theme.color-accentTint;
+
+        HorizontalLayout {
+            padding-left: Theme.space-5;
+            padding-right: Theme.space-5;
+            padding-top: Theme.space-4;
+            padding-bottom: Theme.space-4;
+            spacing: Theme.space-4;
+
+            VerticalLayout {
+                alignment: center;
+
+                Badge {
+                    label: App.recommended.abbreviation;
+                    tint: App.recommended.tint;
+                    size: "xl";
+                }
+            }
+            VerticalLayout {
+                horizontal-stretch: 1;
+                spacing: Theme.space-1;
+                alignment: center;
+
+                HorizontalLayout {
+                    spacing: Theme.space-2;
+                    alignment: start;
+
+                    Text {
+                        text: App.recommended.name;
+                        color: Theme.color-text;
+                        font-size: Theme.text-xl;
+                        font-weight: 600;
+                    }
+                    Text {
+                        text: App.recommended-edition;
+                        color: Theme.color-textMuted;
+                        font-size: Theme.text-xl;
+                    }
+                }
+                Text {
+                    text: I18n.t("recommendation:reasons." + App.recommendation-reason);
+                    color: Theme.color-textMuted;
+                    font-size: Theme.text-sm;
+                    wrap: word-wrap;
+                }
+            }
+            VerticalLayout {
+                alignment: center;
+
+                Button {
+                    text: I18n.t("home:installThis");
+                    variant: App.recommended.classic ? "caution" : "primary";
+                    enabled: !App.busy;
+                    clicked => { App.choose-recommended(); }
+                }
+            }
+        }
+    }
+    SectionTitle {
+        text: I18n.t("machine:features");
+    }
+    for row in App.hardware-rows: HorizontalLayout {
+        spacing: Theme.space-3;
+
+        for card in row.items: HardwareTile {
+            horizontal-stretch: 1;
+            min-width: 0;
+            preferred-width: 0;
+            card: card;
+        }
+        for _ in App.hardware-columns - row.items.length: Rectangle {
+            horizontal-stretch: 1;
+            preferred-width: 0;
+        }
+    }
+    SectionTitle {
+        text: I18n.t("machine:keepInMind");
+    }
+    for notice in App.notices: NoticeBox {
+        tone: notice.tone;
+        text: I18n.tv(notice.key, notice.args);
+    }
+    if App.notices.length == 0: NoticeBox {
+        tone: "ok";
+        text: I18n.t("machine:allGood");
+    }
+}

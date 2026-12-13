@@ -1,0 +1,755 @@
+import { Theme } from "theme.slint";
+import { IconSet, IconDisplay } from "@lucide";
+import { ComboBox } from "std-widgets.slint";
+import { I18n } from "i18n.slint";
+import { App, Choice, ProductItem, Pick } from "state.slint";
+import { Badge, Glyph, Meter, NoticeBox, SectionTitle, Segmented, Year } from "widgets.slint";
+
+export component PageTitle inherits VerticalLayout {
+    in property <string> title;
+    in property <string> lead;
+
+    spacing: Theme.space-1;
+    padding-bottom: Theme.space-5;
+
+    Text {
+        text: root.title;
+        color: Theme.color-text;
+        font-family: Theme.font-display;
+        font-size: Theme.text-3xl;
+        font-weight: 600;
+        letter-spacing: Theme.tracking-tight;
+        wrap: word-wrap;
+    }
+    if root.lead != "": Text {
+        text: root.lead;
+        color: Theme.color-textMuted;
+        font-size: Theme.text-lg;
+        wrap: word-wrap;
+    }
+}
+
+component Tick inherits Rectangle {
+    in property <color> fill: Theme.color-accent;
+    in property <color> ink: Theme.color-textOnAccent;
+
+    width: Theme.size-tick;
+    height: self.width;
+    border-radius: self.width / 2;
+    background: fill;
+
+    IconDisplay {
+        icon: IconSet.Check;
+        size: Theme.text-sm;
+        stroke-width: 3;
+        stroke: root.ink;
+    }
+}
+
+component Stepper inherits HorizontalLayout {
+    property <int> current: App.install.step == "version" ? 0 : App.install.step == "apps" ? 1 : 2;
+    property <[string]> steps: ["version", "apps", "review"];
+
+    spacing: Theme.space-3;
+    alignment: start;
+    padding-bottom: Theme.space-5;
+
+    for step[index] in steps: HorizontalLayout {
+        spacing: Theme.space-3;
+
+        if index > 0: Rectangle {
+            width: Theme.space-6;
+            height: Theme.border-regular;
+            background: Theme.color-line;
+        }
+        item := HorizontalLayout {
+            spacing: Theme.space-2;
+
+            property <bool> done: index < root.current;
+            property <bool> now: index == root.current;
+
+            accessible-role: button;
+            accessible-label: I18n.t("install:steps." + step);
+            accessible-action-default => { App.install-step(step); }
+
+            Rectangle {
+                width: Theme.size-badgeSm;
+                height: self.width;
+                border-radius: self.width / 2;
+                border-width: Theme.border-regular;
+                border-color: item.done ? Theme.color-success : item.now ? Theme.color-accent : Theme.color-line;
+                background: item.done ? Theme.color-success : item.now ? Theme.color-accent : transparent;
+
+                if item.done: IconDisplay {
+                    icon: IconSet.Check;
+                    size: Theme.text-sm;
+                    stroke-width: 3;
+                    stroke: Theme.color-panel;
+                }
+                if !item.done: Text {
+                    text: index + 1;
+                    color: item.now ? Theme.color-textOnAccent : Theme.color-textFaint;
+                    font-size: Theme.text-xs;
+                    font-weight: 700;
+                }
+            }
+            Text {
+                text: I18n.t("install:steps." + step);
+                color: item.now ? Theme.color-text : item.done ? Theme.color-textMuted : step-touch.has-hover ? Theme.color-text : Theme.color-textFaint;
+                font-size: Theme.text-base;
+                font-weight: item.now ? 600 : 400;
+                vertical-alignment: center;
+
+                step-touch := TouchArea {
+                    enabled: !App.busy;
+                    clicked => { App.install-step(step); }
+                }
+            }
+        }
+    }
+}
+
+component VersionTile inherits Rectangle {
+    in property <ProductItem> product;
+    property <bool> selected: product.key == App.install.product;
+    property <bool> live: product.fits && !App.busy;
+
+    border-radius: Theme.radius-xl;
+    border-width: selected ? Theme.border-strong : Theme.border-regular;
+    border-color: selected ? Theme.color-accent : touch.has-hover && live ? Theme.color-accentHover : Theme.color-line;
+    background: Theme.color-panel;
+    opacity: product.fits ? 1 : 0.5;
+    accessible-role: button;
+    accessible-checked: selected;
+    accessible-label: product.name;
+    accessible-action-default => { if live { App.choose-product(product.key); } }
+
+    touch := TouchArea {
+        enabled: root.live;
+        mouse-cursor: root.live ? pointer : default;
+        clicked => { App.choose-product(root.product.key); }
+    }
+
+    VerticalLayout {
+        padding-left: Theme.space-5;
+        padding-right: Theme.space-5;
+        padding-top: Theme.space-4;
+        padding-bottom: Theme.space-4;
+        spacing: Theme.space-1;
+        alignment: start;
+
+        Year {
+            key: root.product.key;
+            tint: root.product.tint;
+        }
+        Rectangle { height: Theme.space-1; }
+        Text {
+            text: root.product.name;
+            color: Theme.color-text;
+            font-size: Theme.text-md;
+            font-weight: 600;
+            wrap: word-wrap;
+        }
+        Text {
+            text: I18n.t("catalog:descriptions." + root.product.key);
+            color: Theme.color-textMuted;
+            font-size: Theme.text-sm;
+            wrap: word-wrap;
+        }
+        if !root.product.fits || root.product.recommended: HorizontalLayout {
+            padding-top: Theme.space-2;
+            alignment: start;
+
+            Rectangle {
+                border-radius: self.height / 2;
+                background: root.product.fits ? Theme.color-accentSoft : Theme.color-raised;
+
+                HorizontalLayout {
+                    padding-left: Theme.space-3;
+                    padding-right: Theme.space-3;
+                    padding-top: Theme.space-1;
+                    padding-bottom: Theme.space-1;
+
+                    Text {
+                        text: root.product.fits ? I18n.t("install:forThisPc") : I18n.t("catalog:requirements." + root.product.key);
+                        color: root.product.fits ? Theme.color-accent : Theme.color-textMuted;
+                        font-size: Theme.text-sm;
+                        font-weight: 600;
+                        wrap: word-wrap;
+                    }
+                }
+            }
+        }
+    }
+}
+
+component AppTile inherits Rectangle {
+    in property <Pick> pick;
+    in property <string> detail;
+    in property <bool> readonly;
+    callback clicked();
+    property <bool> live: !readonly && pick.available && !App.busy;
+
+    border-radius: Theme.radius-lg;
+    border-width: Theme.border-regular;
+    border-color: pick.selected ? Theme.color-accent : touch.has-hover && live ? Theme.color-accentHover : Theme.color-line;
+    background: pick.selected ? Theme.color-accentSoft : Theme.color-panel;
+    opacity: pick.available ? 1 : 0.55;
+    accessible-role: checkbox;
+    accessible-checked: pick.selected;
+    accessible-label: pick.name;
+    accessible-action-default => { if live { clicked(); } }
+
+    touch := TouchArea {
+        enabled: root.live;
+        mouse-cursor: root.live ? pointer : default;
+        clicked => { root.clicked(); }
+    }
+
+    HorizontalLayout {
+        padding: Theme.space-3;
+        spacing: Theme.space-3;
+
+        Badge {
+            label: root.pick.abbreviation;
+            tint: root.pick.available ? root.pick.tint : Theme.color-unavailable;
+        }
+        VerticalLayout {
+            horizontal-stretch: 1;
+            alignment: center;
+
+            Text {
+                text: root.pick.name;
+                color: Theme.color-text;
+                font-size: Theme.text-base;
+                font-weight: 600;
+                overflow: elide;
+            }
+            Text {
+                text: root.detail;
+                color: Theme.color-textFaint;
+                font-size: Theme.text-xs;
+                overflow: elide;
+            }
+        }
+    }
+
+    if pick.selected: Tick {
+        x: parent.width - self.width - Theme.space-2;
+        y: Theme.space-2;
+    }
+}
+
+component Field inherits VerticalLayout {
+    in property <string> label;
+
+    spacing: Theme.space-2;
+    alignment: start;
+
+    Text {
+        text: root.label;
+        color: Theme.color-textFaint;
+        font-size: Theme.text-sm;
+    }
+    @children
+}
+
+component VersionStep inherits VerticalLayout {
+    spacing: Theme.space-3;
+
+    PageTitle {
+        title: I18n.t("install:versionTitle");
+        lead: I18n.t("install:versionLead");
+    }
+    for row in App.product-rows: HorizontalLayout {
+        spacing: Theme.space-3;
+
+        for product in row.items: VersionTile {
+            horizontal-stretch: 1;
+            min-width: 0;
+            preferred-width: 0;
+            product: product;
+        }
+        for _ in App.product-columns - row.items.length: Rectangle {
+            horizontal-stretch: 1;
+            preferred-width: 0;
+        }
+    }
+}
+
+component AppsStep inherits VerticalLayout {
+    spacing: Theme.space-3;
+
+    PageTitle {
+        title: I18n.t(App.install.suite ? "install:suiteTitle" : "install:appsTitle");
+        lead: App.install.suite ? I18n.tv("install:suiteLead", [{ name: "version", value: App.install.product }]) : I18n.t("install:appsLead");
+    }
+    HorizontalLayout {
+        spacing: Theme.space-3;
+
+        Field {
+            horizontal-stretch: 1.3;
+            label: I18n.t("install:edition");
+
+            if App.install.editions.length <= 2: Segmented {
+                options: App.install.editions;
+                value: App.install.edition;
+                enabled: !App.busy;
+                picked(value) => { App.choose-edition(value); }
+            }
+            if App.install.editions.length > 2: ComboBox {
+                enabled: !App.busy;
+                model: App.install.edition-names;
+                current-index: App.install.edition-index;
+                accessible-label: I18n.t("install:edition");
+                selected => { App.choose-edition(App.install.editions[self.current-index].value); }
+            }
+        }
+        Field {
+            horizontal-stretch: 1;
+            label: I18n.t("install:language");
+
+            ComboBox {
+                enabled: !App.busy;
+                model: App.install.language-names;
+                current-index: App.install.language-index;
+                accessible-label: I18n.t("install:language");
+                selected => { App.choose-language(App.install.languages[self.current-index]); }
+            }
+        }
+        Field {
+            horizontal-stretch: 0.9;
+            label: I18n.t("install:bits");
+
+            Segmented {
+                options: [
+                    { value: "64", label: I18n.tv("install:bitsOption", [{ name: "bits", value: "64" }]) },
+                    { value: "32", label: I18n.tv("install:bitsOption", [{ name: "bits", value: "32" }]) },
+                ];
+                value: App.install.bits;
+                enabled: !App.busy;
+                picked(value) => { App.choose-bits(value); }
+            }
+        }
+    }
+    SectionTitle {
+        text: App.install.suite ? I18n.tv("install:includes", [{ name: "edition", value: App.install.edition-name }]) : I18n.t("install:apps");
+    }
+    for row in App.install.app-rows: HorizontalLayout {
+        spacing: Theme.space-2;
+
+        for pick in row.items: AppTile {
+            horizontal-stretch: 1;
+            min-width: 0;
+            preferred-width: 0;
+            pick: pick;
+            readonly: App.install.suite;
+            detail: pick.available ? I18n.t("install:appDescriptions." + pick.key) : I18n.tv("install:notInEdition", [{ name: "edition", value: App.install.edition-name }]);
+            clicked => { App.toggle-app(pick.key); }
+        }
+        for _ in App.app-columns - row.items.length: Rectangle {
+            horizontal-stretch: 1;
+            preferred-width: 0;
+        }
+    }
+    if App.install.add-on-rows.length > 0: SectionTitle {
+        text: I18n.t("install:addOns");
+    }
+    for row in App.install.add-on-rows: HorizontalLayout {
+        spacing: Theme.space-2;
+
+        for pick in row.items: AppTile {
+            horizontal-stretch: 1;
+            min-width: 0;
+            preferred-width: 0;
+            pick: pick;
+            detail: I18n.tv("install:addOnWeight", [{ name: "size", value: I18n.gigabytes(App.install.add-on-weight-gb) }]);
+            clicked => { App.toggle-add-on(pick.key); }
+        }
+        for _ in App.app-columns - row.items.length: Rectangle {
+            horizontal-stretch: 1;
+            preferred-width: 0;
+        }
+    }
+}
+
+component XmlView inherits Rectangle {
+    border-radius: Theme.radius-xl;
+    border-width: Theme.border-hairline;
+    border-color: Theme.color-line;
+    background: Theme.color-raised;
+    clip: true;
+
+    VerticalLayout {
+        HorizontalLayout {
+            padding-left: Theme.space-4;
+            padding-right: Theme.space-3;
+            padding-top: Theme.space-2;
+            padding-bottom: Theme.space-2;
+            spacing: Theme.space-2;
+
+            Glyph {
+                icon: IconSet.Code;
+                size: Theme.text-xl;
+                stroke: Theme.color-textMuted;
+            }
+            Text {
+                text: "configuration.xml";
+                color: Theme.color-text;
+                font-size: Theme.text-sm;
+                font-weight: 700;
+                vertical-alignment: center;
+            }
+            Text {
+                horizontal-stretch: 1;
+                text: I18n.t("install:xmlHint");
+                color: Theme.color-textMuted;
+                font-size: Theme.text-sm;
+                overflow: elide;
+                vertical-alignment: center;
+            }
+            Rectangle {
+                border-radius: Theme.radius-md;
+                border-width: Theme.border-hairline;
+                border-color: Theme.color-line;
+                background: Theme.color-panel;
+                opacity: App.xml.length > 0 ? 1 : 0.45;
+                accessible-role: button;
+                accessible-label: I18n.t("install:copy");
+                accessible-action-default => { App.copy-xml(); }
+
+                TouchArea {
+                    enabled: App.xml.length > 0;
+                    clicked => { App.copy-xml(); }
+                }
+
+                HorizontalLayout {
+                    padding-left: Theme.space-3;
+                    padding-right: Theme.space-3;
+                    padding-top: Theme.space-1;
+                    padding-bottom: Theme.space-1;
+                    spacing: Theme.space-1;
+
+                    Glyph {
+                        icon: App.xml-copied ? IconSet.Check : IconSet.Copy;
+                        size: Theme.text-md;
+                        stroke: Theme.color-text;
+                    }
+                    Text {
+                        text: I18n.t(App.xml-copied ? "install:copied" : "install:copy");
+                        color: Theme.color-text;
+                        font-size: Theme.text-sm;
+                        vertical-alignment: center;
+                    }
+                }
+            }
+        }
+        Rectangle {
+            height: Theme.border-hairline;
+            background: Theme.color-line;
+        }
+        if App.xml-failure != "": Text {
+            text: I18n.tv("install:xmlFailed", [{ name: "detail", value: App.xml-failure }]);
+            color: Theme.color-danger;
+            font-size: Theme.text-sm;
+            wrap: word-wrap;
+        }
+        if App.xml-failure == "": Flickable {
+            height: min(Theme.size-code, lines.preferred-height);
+            content-height: lines.preferred-height;
+            content-width: max(self.width, lines.preferred-width);
+
+            lines := VerticalLayout {
+                padding-left: Theme.space-4;
+                padding-right: Theme.space-4;
+                padding-top: Theme.space-3;
+                padding-bottom: Theme.space-3;
+
+                for line in App.xml: HorizontalLayout {
+                    alignment: start;
+
+                    for token in line.tokens: Text {
+                        text: token.text;
+                        font-family: Theme.font-mono;
+                        font-size: Theme.text-xs;
+                        color: token.kind == "tag" ? Theme.color-accent : token.kind == "attr" ? Theme.color-warning : token.kind == "value" ? Theme.color-success : token.kind == "punct" ? Theme.color-textFaint : Theme.color-text;
+                    }
+                }
+            }
+        }
+    }
+}
+
+component ReviewStep inherits VerticalLayout {
+    spacing: Theme.space-3;
+
+    PageTitle {
+        title: I18n.t("install:reviewTitle");
+    }
+    HorizontalLayout {
+        spacing: Theme.space-6;
+
+        VerticalLayout {
+            horizontal-stretch: 1;
+            spacing: Theme.space-5;
+            alignment: start;
+
+            Text {
+                text: I18n.tv(App.install.suite ? "install:sentenceSuite" : "install:sentence", [
+                    { name: "product", value: App.install.product-name },
+                    { name: "edition", value: App.install.edition-name },
+                    { name: "apps", value: I18n.list(App.install.chosen) },
+                    { name: "language", value: I18n.office-language(App.install.language) },
+                    { name: "bits", value: App.install.bits },
+                ]);
+                color: Theme.color-text;
+                font-family: Theme.font-display;
+                font-size: Theme.text-2xl;
+                font-weight: 600;
+                wrap: word-wrap;
+            }
+            GridLayout {
+                spacing-horizontal: Theme.space-4;
+                spacing-vertical: Theme.space-2;
+
+                Row {
+                    Text {
+                        text: I18n.t("install:download");
+                        color: Theme.color-textFaint;
+                        font-size: Theme.text-md;
+                    }
+                    Text {
+                        horizontal-stretch: 1;
+                        text: I18n.tv("install:downloadValue", [{ name: "size", value: I18n.gigabytes(App.install.download-gb) }]);
+                        color: Theme.color-text;
+                        font-size: Theme.text-md;
+                        font-weight: 600;
+                        wrap: word-wrap;
+                    }
+                }
+                Row {
+                    Text {
+                        text: I18n.t("install:afterwards");
+                        color: Theme.color-textFaint;
+                        font-size: Theme.text-md;
+                    }
+                    Text {
+                        text: I18n.t("install:afterwardsValue");
+                        color: Theme.color-text;
+                        font-size: Theme.text-md;
+                        font-weight: 600;
+                        wrap: word-wrap;
+                    }
+                }
+            }
+            if App.office.present: NoticeBox {
+                tone: "warn";
+                text: I18n.t("install:closeApps");
+            }
+        }
+        if App.install.suite: Rectangle {
+            horizontal-stretch: 1.3;
+            border-radius: Theme.radius-xl;
+            border-width: Theme.border-hairline;
+            border-color: Theme.color-line;
+            background: Theme.color-raised;
+
+            VerticalLayout {
+                padding-left: Theme.space-5;
+                padding-right: Theme.space-5;
+                padding-top: Theme.space-4;
+                padding-bottom: Theme.space-4;
+                spacing: Theme.space-2;
+                alignment: start;
+
+                Text {
+                    text: I18n.t("install:classicTitle");
+                    color: Theme.color-text;
+                    font-weight: 700;
+                    wrap: word-wrap;
+                }
+                Text {
+                    text: I18n.tv("install:classicText", [{ name: "version", value: App.install.product }]);
+                    color: Theme.color-textMuted;
+                    font-size: Theme.text-base;
+                    wrap: word-wrap;
+                }
+            }
+        }
+        if !App.install.suite: VerticalLayout {
+            horizontal-stretch: 1.3;
+            alignment: start;
+
+            XmlView { }
+        }
+    }
+}
+
+component Ring inherits Rectangle {
+    property <color> stroke: App.job.phase == "done" ? Theme.color-success : App.job.phase == "failed" ? Theme.color-danger : App.job.phase == "stopped" ? Theme.color-warningStrong : Theme.color-accent;
+    property <float> share: App.job.phase == "done" || App.job.phase == "failed" ? 1 : App.job.known ? App.job.percent / 100 : App.job.phase == "running" ? 0.25 : 0;
+    property <angle> turn;
+    property <length> thickness: self.width * 9 / 120;
+
+    width: Theme.size-ring;
+    height: self.width;
+    accessible-role: progress-indicator;
+    accessible-label: App.job.ring-caption;
+    accessible-value: App.job.known ? App.job.percent : 0;
+
+    Path {
+        width: 100%;
+        height: 100%;
+        viewbox-width: 120;
+        viewbox-height: 120;
+        stroke: Theme.color-lineSoft;
+        stroke-width: root.thickness;
+        commands: "M 60 8 A 52 52 0 1 1 59.99 8";
+    }
+    Path {
+        width: 100%;
+        height: 100%;
+        viewbox-width: 120;
+        viewbox-height: 120;
+        stroke: root.stroke;
+        stroke-width: root.thickness;
+        stroke-line-cap: round;
+        visible: root.share > 0;
+        property <float> sweep: min(root.share, 0.9999) * 360;
+        property <angle> start: root.turn;
+        property <float> sx: 60 + 52 * sin(start);
+        property <float> sy: 60 - 52 * cos(start);
+        property <float> ex: 60 + 52 * sin(start + sweep * 1deg);
+        property <float> ey: 60 - 52 * cos(start + sweep * 1deg);
+        commands: "M " + sx + " " + sy + " A 52 52 0 " + (sweep > 180 ? 1 : 0) + " 1 " + ex + " " + ey;
+    }
+    VerticalLayout {
+        alignment: center;
+        spacing: Theme.space-1;
+
+        if App.job.phase != "running": HorizontalLayout {
+            alignment: center;
+
+            IconDisplay {
+                icon: App.job.phase == "done" ? IconSet.Check : App.job.phase == "failed" ? IconSet.X : IconSet.Pause;
+                size: Theme.size-badgeLg + Theme.space-1;
+                stroke: root.stroke;
+            }
+        }
+        if App.job.phase == "running": Text {
+            text: App.job.ring-value;
+            horizontal-alignment: center;
+            color: Theme.color-text;
+            font-family: Theme.font-display;
+            font-size: Theme.text-display;
+            font-weight: 600;
+            letter-spacing: Theme.tracking-tight;
+        }
+        Text {
+            text: App.job.ring-caption;
+            horizontal-alignment: center;
+            color: Theme.color-textMuted;
+            font-size: Theme.text-base;
+        }
+    }
+
+    animate turn { duration: Theme.motion-shimmer; iteration-count: -1; }
+    states [
+        spinning when App.job.phase == "running" && !App.job.known: {
+            turn: 360deg;
+        }
+    ]
+}
+
+component Progress inherits VerticalLayout {
+    spacing: Theme.space-3;
+
+    PageTitle {
+        title: I18n.tv("progress:titles." + App.job.action + "." + App.job.phase, [{ name: "product", value: App.job.product-name }]);
+        lead: App.job.lead;
+    }
+    HorizontalLayout {
+        padding-top: Theme.space-4;
+        spacing: Theme.space-8;
+
+        VerticalLayout {
+            alignment: center;
+
+            Ring { }
+        }
+        VerticalLayout {
+            horizontal-stretch: 1;
+            spacing: Theme.space-1;
+            alignment: center;
+
+            for row in App.job.steps: Rectangle {
+                property <bool> marked: row.status == "now" || row.status == "failed" || row.status == "stopped";
+
+                border-radius: Theme.radius-lg;
+                border-width: Theme.border-hairline;
+                border-color: marked ? Theme.color-line : transparent;
+                background: marked ? Theme.color-raised : transparent;
+
+                HorizontalLayout {
+                    padding-left: Theme.space-4;
+                    padding-right: Theme.space-4;
+                    padding-top: Theme.space-3;
+                    padding-bottom: Theme.space-3;
+                    spacing: Theme.space-4;
+
+                    Rectangle {
+                        width: Theme.size-badgeSm;
+                        height: self.width;
+                        border-radius: self.width / 2;
+                        border-width: Theme.border-strong;
+                        border-color: row.status == "done" ? Theme.color-success : row.status == "now" ? Theme.color-accent : row.status == "failed" ? Theme.color-danger : row.status == "stopped" ? Theme.color-warningStrong : Theme.color-line;
+                        background: row.status == "done" ? Theme.color-success : transparent;
+
+                        if row.status == "done": IconDisplay {
+                            icon: IconSet.Check;
+                            size: Theme.text-sm;
+                            stroke-width: 3;
+                            stroke: Theme.color-panel;
+                        }
+                    }
+                    VerticalLayout {
+                        horizontal-stretch: 1;
+                        spacing: Theme.space-1;
+
+                        Text {
+                            text: I18n.t("progress:steps." + row.step + ".title");
+                            color: row.status == "pending" ? Theme.color-textFaint : Theme.color-text;
+                            font-weight: 600;
+                        }
+                        Text {
+                            text: row.hint;
+                            color: row.status == "pending" ? Theme.color-textFaint : Theme.color-textMuted;
+                            font-size: Theme.text-sm;
+                            wrap: word-wrap;
+                        }
+                        if row.show-bar: Meter {
+                            height: Theme.size-bar;
+                            percent: row.percent;
+                        }
+                    }
+                    Text {
+                        text: row.time;
+                        color: Theme.color-textFaint;
+                        font-size: Theme.text-sm;
+                        vertical-alignment: center;
+                    }
+                }
+            }
+        }
+    }
+}
+
+export component Install inherits VerticalLayout {
+    alignment: start;
+
+    if App.job.active: Progress { }
+    if !App.job.active: Stepper { }
+    if !App.job.active && App.install.step == "version": VersionStep { }
+    if !App.job.active && App.install.step == "apps": AppsStep { }
+    if !App.job.active && App.install.step == "review": ReviewStep { }
+}

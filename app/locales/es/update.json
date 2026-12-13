@@ -1,0 +1,17 @@
+{
+  "available": "Nueva versión {{version}}",
+  "downloading": "Descargando {{percent}}",
+  "title": "OfficeGo {{version}} ya está aquí",
+  "versions": "Tiene la {{current}}. La {{version}} se instala encima, sin perder sus ajustes.",
+  "portable": "Tiene la {{current}} en una copia portable: la {{version}} se descarga desde la página de la versión.",
+  "notes": "Qué trae",
+  "later": "Más tarde",
+  "now": "Actualizar ahora",
+  "download": "Ir a la descarga",
+  "launching": "Abriendo el instalador…",
+  "installHint": "Al terminar, OfficeGo se cierra, se actualiza y se vuelve a abrir solo.",
+  "changes": [
+    "La app es nueva por dentro: abre más rápido y usa mucha menos memoria.",
+    "Ya no necesita WebView2."
+  ]
+}

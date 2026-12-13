@@ -1,0 +1,107 @@
+import { Theme } from "theme.slint";
+import { IconSet } from "@lucide";
+import { I18n } from "i18n.slint";
+import { App } from "state.slint";
+import { Button, Meter } from "widgets.slint";
+import { Modal } from "dialog.slint";
+
+export component UpdateLayer inherits Modal {
+    property <bool> open: App.update.open;
+
+    visible: open;
+    title: App.update.title;
+    icon: IconSet.Sparkles;
+    tint: Theme.color-accent;
+    changed open => {
+        if open {
+            self.grab();
+        }
+    }
+    escape => { App.close-update(); }
+    enter => {
+        if !App.update.downloading {
+            App.install-update();
+        }
+    }
+
+    Text {
+        text: App.update.versions;
+        color: Theme.color-textBody;
+        font-size: Theme.text-md;
+        wrap: word-wrap;
+    }
+    if App.update.highlights.length > 0: Rectangle {
+        border-radius: Theme.radius-md;
+        background: Theme.color-background;
+
+        VerticalLayout {
+            padding: Theme.space-3;
+            padding-left: Theme.space-5;
+            spacing: Theme.space-2;
+
+            for highlight in App.update.highlights: HorizontalLayout {
+                spacing: Theme.space-2;
+
+                Text {
+                    text: "•";
+                    color: Theme.color-accent;
+                    font-weight: 700;
+                }
+                Text {
+                    horizontal-stretch: 1;
+                    text: highlight;
+                    color: Theme.color-textBody;
+                    wrap: word-wrap;
+                }
+            }
+        }
+    }
+    if App.update.downloading: VerticalLayout {
+        spacing: Theme.space-2;
+
+        Text {
+            text: App.update.status;
+            color: Theme.color-text;
+            font-weight: 600;
+        }
+        Meter {
+            percent: App.update.percent;
+        }
+        Text {
+            text: I18n.t("update:installHint");
+            color: Theme.color-textMuted;
+            font-size: Theme.text-sm;
+            wrap: word-wrap;
+        }
+    }
+    if !App.update.downloading && App.update.error != "": Text {
+        text: App.update.error;
+        color: Theme.color-danger;
+        font-size: Theme.text-sm;
+        wrap: word-wrap;
+    }
+    if !App.update.downloading: HorizontalLayout {
+        padding-top: Theme.space-2;
+        spacing: Theme.space-2;
+        alignment: end;
+
+        Button {
+            text: I18n.t("update:notes");
+            variant: "ghost";
+            icon: IconSet.ExternalLink;
+            has-icon: true;
+            clicked => { App.open-link(App.update.notes-url); }
+        }
+        Button {
+            text: I18n.t("update:later");
+            variant: "ghost";
+            clicked => { App.skip-update(); }
+        }
+        Button {
+            text: App.update.action;
+            icon: IconSet.Download;
+            has-icon: true;
+            clicked => { App.install-update(); }
+        }
+    }
+}

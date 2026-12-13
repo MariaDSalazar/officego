@@ -1,0 +1,7 @@
+{
+  "percent": "{{value}}%",
+  "gigabytes": "{{value}} GB",
+  "megabytes": "{{value}} MB",
+  "speed": "{{value}} MB/s",
+  "gigahertz": "{{value}} GHz"
+}

@@ -1,0 +1,470 @@
+import { Theme } from "theme.slint";
+import { IconSet, IconDisplay, Icon } from "@lucide";
+import { I18n } from "i18n.slint";
+import { App } from "state.slint";
+import { Button, Glyph, Shimmer } from "widgets.slint";
+
+component Caption inherits Rectangle {
+    in property <Icon> icon;
+    in property <length> glyph: Theme.text-xl;
+    in property <string> label;
+    in property <bool> close;
+    callback clicked();
+
+    width: Theme.size-caption;
+    background: touch.has-hover ? (close ? Theme.color-captionClose : Theme.color-hover) : transparent;
+    accessible-role: button;
+    accessible-label: label;
+    accessible-action-default => { clicked(); }
+
+    touch := TouchArea {
+        clicked => { root.clicked(); }
+    }
+
+    IconDisplay {
+        icon: root.icon;
+        size: root.glyph;
+        stroke-width: 1.25;
+        stroke: touch.has-hover ? (root.close ? Theme.color-onBrand : Theme.color-text) : Theme.color-textMuted;
+    }
+}
+
+export component TitleBar inherits Rectangle {
+    height: Theme.size-titlebar;
+
+    TouchArea {
+        pointer-event(event) => {
+            if event.kind == PointerEventKind.down && event.button == PointerEventButton.left {
+                App.drag();
+            }
+        }
+        double-clicked => { App.toggle-maximize(); }
+    }
+
+    HorizontalLayout {
+        padding-left: Theme.space-4;
+        spacing: Theme.space-2;
+
+        Image {
+            source: @image-url("../assets/logo.svg");
+            width: Theme.size-logo;
+            height: Theme.size-logo;
+        }
+        Text {
+            text: "OfficeGo";
+            color: Theme.color-textMuted;
+            font-size: Theme.text-sm;
+            vertical-alignment: center;
+        }
+        Rectangle { horizontal-stretch: 1; }
+        HorizontalLayout {
+            padding-top: (Theme.size-titlebar - Theme.text-sm - 2 * Theme.space-1) / 2 - Theme.space-1;
+            padding-bottom: self.padding-top;
+            padding-right: Theme.space-2;
+
+            Rectangle {
+                border-radius: self.height / 2;
+                border-width: Theme.border-hairline;
+                border-color: Theme.color-line;
+                background: Theme.color-panel;
+                accessible-role: button;
+                accessible-label: I18n.t("window:themeHint");
+                accessible-action-default => { App.cycle-theme(); }
+
+                theme-touch := TouchArea {
+                    clicked => { App.cycle-theme(); }
+                }
+
+                HorizontalLayout {
+                    padding-left: Theme.space-3;
+                    padding-right: Theme.space-3;
+                    spacing: Theme.space-2;
+
+                    Glyph {
+                        icon: App.theme == "light" ? IconSet.Sun : App.theme == "dark" ? IconSet.Moon : IconSet.Monitor;
+                        size: Theme.text-md;
+                        stroke: theme-touch.has-hover ? Theme.color-text : Theme.color-textMuted;
+                    }
+                    Text {
+                        text: I18n.t("window:themes." + App.theme);
+                        color: theme-touch.has-hover ? Theme.color-text : Theme.color-textMuted;
+                        font-size: Theme.text-sm;
+                        vertical-alignment: center;
+                    }
+                }
+            }
+        }
+        Caption {
+            icon: IconSet.Minus;
+            label: I18n.t("window:minimize");
+            clicked => { App.minimize(); }
+        }
+        Caption {
+            icon: App.maximized ? IconSet.Copy : IconSet.Square;
+            glyph: Theme.text-base;
+            label: I18n.t(App.maximized ? "window:restore" : "window:maximize");
+            clicked => { App.toggle-maximize(); }
+        }
+        Caption {
+            icon: IconSet.X;
+            close: true;
+            label: I18n.t("window:close");
+            clicked => { App.close(); }
+        }
+    }
+}
+
+component NavItem inherits Rectangle {
+    in property <string> screen;
+    in property <Icon> icon;
+    property <bool> active: App.screen == screen;
+
+    height: Theme.size-navItem;
+    border-radius: Theme.radius-lg;
+    background: active ? Theme.color-panel : touch.has-hover ? Theme.color-hover : transparent;
+    drop-shadow-blur: active ? Theme.shadow-card-blur : 0;
+    drop-shadow-offset-y: Theme.shadow-card-offset;
+    drop-shadow-color: Theme.shadow-card-color;
+    accessible-role: button;
+    accessible-label: I18n.t("nav:" + screen);
+    accessible-action-default => { App.go(screen); }
+
+    touch := TouchArea {
+        clicked => { App.go(root.screen); }
+    }
+
+    HorizontalLayout {
+        padding-left: Theme.space-3;
+        padding-right: Theme.space-3;
+        spacing: Theme.space-3;
+
+        Glyph {
+            icon: root.icon;
+            size: Theme.text-xl;
+            stroke: root.active ? Theme.color-accent : touch.has-hover ? Theme.color-text : Theme.color-textMuted;
+        }
+        Text {
+            horizontal-stretch: 1;
+            text: I18n.t("nav:" + root.screen);
+            color: root.active || touch.has-hover ? Theme.color-text : Theme.color-textMuted;
+            font-size: Theme.text-md;
+            font-weight: root.active ? 600 : 500;
+            vertical-alignment: center;
+        }
+    }
+}
+
+export component Sidebar inherits VerticalLayout {
+    width: Theme.size-sidebar;
+    padding-left: Theme.space-3;
+    padding-right: Theme.space-3;
+    padding-top: Theme.space-1;
+    padding-bottom: Theme.space-3;
+    spacing: Theme.space-1;
+
+    NavItem { screen: "home"; icon: IconSet.House; }
+    NavItem { screen: "install"; icon: IconSet.Download; }
+    NavItem { screen: "activate"; icon: IconSet.KeyRound; }
+    NavItem { screen: "machine"; icon: IconSet.Monitor; }
+    NavItem { screen: "tools"; icon: IconSet.Wrench; }
+    Rectangle { vertical-stretch: 1; }
+
+    if App.update-label != "": Rectangle {
+        height: Theme.size-navItem;
+        border-radius: Theme.radius-lg;
+        background: Theme.color-successSoft;
+        accessible-role: button;
+        accessible-label: App.update-label;
+        accessible-action-default => { App.open-update(); }
+
+        TouchArea {
+            clicked => { App.open-update(); }
+        }
+
+        HorizontalLayout {
+            padding-left: Theme.space-3;
+            spacing: Theme.space-3;
+
+            Glyph {
+                icon: IconSet.Sparkles;
+                size: Theme.text-lg;
+                stroke: Theme.color-success;
+            }
+            Text {
+                text: App.update-label;
+                color: Theme.color-success;
+                font-size: Theme.text-md;
+                font-weight: 600;
+                vertical-alignment: center;
+            }
+        }
+    }
+
+    if App.ready: Rectangle {
+        border-radius: Theme.radius-lg;
+        border-width: Theme.border-hairline;
+        border-color: machine-touch.has-hover ? Theme.color-accentHover : Theme.color-line;
+        accessible-role: button;
+        accessible-label: I18n.t("status:seeMachine");
+        accessible-action-default => { App.go("machine"); }
+
+        machine-touch := TouchArea {
+            clicked => { App.go("machine"); }
+        }
+
+        VerticalLayout {
+            padding: Theme.space-3;
+            spacing: Theme.space-1;
+
+            HorizontalLayout {
+                spacing: Theme.space-2;
+
+                Rectangle {
+                    width: Theme.size-dot;
+                    height: Theme.size-dot;
+                    border-radius: self.width / 2;
+                    background: App.machine.healthy ? Theme.color-success : Theme.color-warningStrong;
+                }
+                Text {
+                    horizontal-stretch: 1;
+                    text: App.machine.os;
+                    color: Theme.color-text;
+                    font-size: Theme.text-sm;
+                    font-weight: 600;
+                    wrap: word-wrap;
+                }
+            }
+            Text {
+                text: I18n.tv("status:ram", [{ name: "ram", value: I18n.gigabytes(App.machine.ram-gb) }]);
+                color: Theme.color-textMuted;
+                font-size: Theme.text-sm;
+            }
+            Text {
+                text: I18n.tv("status:free", [{ name: "free", value: I18n.gigabytes(App.machine.free-gb) }]);
+                color: Theme.color-textMuted;
+                font-size: Theme.text-sm;
+            }
+            Text {
+                text: I18n.t(App.machine.admin ? "status:admin" : "status:noAdmin");
+                color: App.machine.admin ? Theme.color-textMuted : Theme.color-danger;
+                font-size: Theme.text-sm;
+                wrap: word-wrap;
+            }
+        }
+    }
+
+    NavItem { screen: "help"; icon: IconSet.CircleHelp; }
+    NavItem { screen: "settings"; icon: IconSet.SlidersHorizontal; }
+}
+
+export component Footer inherits Rectangle {
+    min-height: Theme.size-footer;
+
+    Rectangle {
+        y: 0;
+        height: Theme.border-hairline;
+        background: Theme.color-lineSoft;
+    }
+
+    HorizontalLayout {
+        padding-left: Theme.space-8;
+        padding-right: Theme.space-8;
+        padding-top: Theme.space-3;
+        padding-bottom: Theme.space-3;
+        spacing: Theme.space-3;
+
+        for action in App.back-actions: Button {
+            text: I18n.t("actions:" + action.key);
+            variant: "ghost";
+            icon: IconSet.ChevronLeft;
+            has-icon: true;
+            enabled: action.enabled;
+            clicked => { App.footer-action(action.key); }
+        }
+        VerticalLayout {
+            horizontal-stretch: 1;
+            spacing: Theme.space-2;
+            alignment: center;
+
+            if App.show-bar: Rectangle {
+                height: Theme.size-bar;
+                border-radius: self.height / 2;
+                background: Theme.color-lineSoft;
+                clip: true;
+
+                Rectangle {
+                    x: 0;
+                    width: parent.width * (App.progress-known ? App.progress / 100 : 1);
+                    border-radius: parent.border-radius;
+                    background: @linear-gradient(90deg, Theme.color-accent 0%, Theme.color-accentBright 100%);
+                    opacity: App.progress-known ? 1 : 0.5;
+                    animate width { duration: Theme.motion-fast; }
+                }
+            }
+            Text {
+                text: App.note;
+                color: Theme.color-textFaint;
+                font-size: Theme.text-sm;
+                overflow: elide;
+                accessible-role: AccessibleRole.text;
+            }
+        }
+        for action in App.forward-actions: Button {
+            text: I18n.t("actions:" + action.key);
+            variant: action.variant;
+            icon: IconSet.Download;
+            has-icon: action.download;
+            enabled: action.enabled;
+            clicked => { App.footer-action(action.key); }
+        }
+    }
+}
+
+export component Skeleton inherits VerticalLayout {
+    spacing: Theme.space-3;
+    alignment: start;
+
+    Text {
+        text: I18n.t("common:checking");
+        color: Theme.color-textFaint;
+        font-size: Theme.text-sm;
+    }
+    HorizontalLayout {
+        Shimmer { height: Theme.space-8; horizontal-stretch: 4; }
+        Rectangle { horizontal-stretch: 6; }
+    }
+    HorizontalLayout {
+        Shimmer { height: Theme.space-4; horizontal-stretch: 6; }
+        Rectangle { horizontal-stretch: 4; }
+    }
+    HorizontalLayout {
+        padding-top: Theme.space-3;
+        spacing: Theme.space-3;
+
+        Shimmer { height: Theme.size-skeletonCard; radius: Theme.radius-xl; }
+        Shimmer { height: Theme.size-skeletonCard; radius: Theme.radius-xl; }
+    }
+    HorizontalLayout {
+        padding-top: Theme.space-3;
+        spacing: Theme.space-3;
+
+        Shimmer { height: Theme.size-skeletonTile; radius: Theme.radius-xl; }
+        Shimmer { height: Theme.size-skeletonTile; radius: Theme.radius-xl; }
+        Shimmer { height: Theme.size-skeletonTile; radius: Theme.radius-xl; }
+    }
+}
+
+export component FlashToast inherits Rectangle {
+    visible: App.flash.visible;
+    height: self.visible ? layout.preferred-height : 0;
+    width: min(layout.preferred-width, Theme.size-dialog);
+    border-radius: self.height / 2;
+    border-width: Theme.border-hairline;
+    border-color: Theme.color-line;
+    background: Theme.color-panel;
+    drop-shadow-blur: Theme.shadow-raised-blur;
+    drop-shadow-offset-y: Theme.shadow-raised-offset;
+    drop-shadow-color: Theme.shadow-raised-color;
+    accessible-role: AccessibleRole.text;
+    accessible-label: App.flash.text;
+
+    layout := HorizontalLayout {
+        padding-left: Theme.space-4;
+        padding-right: Theme.space-4;
+        padding-top: Theme.space-3;
+        padding-bottom: Theme.space-3;
+        spacing: Theme.space-2;
+
+        Glyph {
+            icon: App.flash.tone == "warn" ? IconSet.TriangleAlert : IconSet.CircleCheck;
+            size: Theme.text-xl;
+            stroke: App.flash.tone == "warn" ? Theme.color-warningStrong : Theme.color-success;
+        }
+        Text {
+            text: App.flash.text;
+            color: Theme.color-text;
+            font-size: Theme.text-base;
+            vertical-alignment: center;
+        }
+    }
+}
+
+component Grip inherits TouchArea {
+    in property <string> edge;
+
+    pointer-event(event) => {
+        if event.kind == PointerEventKind.down && event.button == PointerEventButton.left {
+            App.resize(self.edge);
+        }
+    }
+}
+
+export component ResizeEdges inherits Rectangle {
+    property <length> thin: Theme.size-grip;
+    property <length> corner: 2 * Theme.size-grip;
+
+    Grip {
+        edge: "west";
+        x: 0;
+        y: root.corner;
+        width: root.thin;
+        height: parent.height - 2 * root.corner;
+        mouse-cursor: ew-resize;
+    }
+    Grip {
+        edge: "east";
+        x: parent.width - root.thin;
+        y: root.corner;
+        width: root.thin;
+        height: parent.height - 2 * root.corner;
+        mouse-cursor: ew-resize;
+    }
+    Grip {
+        edge: "north";
+        x: root.corner;
+        y: 0;
+        width: parent.width - 2 * root.corner;
+        height: root.thin;
+        mouse-cursor: ns-resize;
+    }
+    Grip {
+        edge: "south";
+        x: root.corner;
+        y: parent.height - root.thin;
+        width: parent.width - 2 * root.corner;
+        height: root.thin;
+        mouse-cursor: ns-resize;
+    }
+    Grip {
+        edge: "north-west";
+        x: 0;
+        y: 0;
+        width: root.corner;
+        height: root.corner;
+        mouse-cursor: nwse-resize;
+    }
+    Grip {
+        edge: "south-east";
+        x: parent.width - root.corner;
+        y: parent.height - root.corner;
+        width: root.corner;
+        height: root.corner;
+        mouse-cursor: nwse-resize;
+    }
+    Grip {
+        edge: "north-east";
+        x: parent.width - root.corner;
+        y: 0;
+        width: root.corner;
+        height: root.corner;
+        mouse-cursor: nesw-resize;
+    }
+    Grip {
+        edge: "south-west";
+        x: 0;
+        y: parent.height - root.corner;
+        width: root.corner;
+        height: root.corner;
+        mouse-cursor: nesw-resize;
+    }
+}

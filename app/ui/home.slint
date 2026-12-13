@@ -1,0 +1,278 @@
+import { Theme } from "theme.slint";
+import { IconSet, Icon } from "@lucide";
+import { I18n } from "i18n.slint";
+import { App } from "state.slint";
+import { Badge, Button, Glyph, NoticeBox, Panel, Year } from "widgets.slint";
+
+component Quick inherits Rectangle {
+    in property <string> key;
+    in property <Icon> icon;
+    in property <bool> enabled;
+    property <bool> live: enabled && !App.busy;
+
+    border-radius: Theme.radius-xl;
+    border-width: Theme.border-hairline;
+    border-color: touch.has-hover && live ? Theme.color-accentHover : Theme.color-line;
+    background: Theme.color-panel;
+    opacity: live ? 1 : 0.45;
+    accessible-role: button;
+    accessible-label: I18n.t("home:quick." + key + ".title");
+    accessible-action-default => { if live { App.quick(key); } }
+
+    touch := TouchArea {
+        enabled: root.live;
+        mouse-cursor: root.live ? pointer : default;
+        clicked => { App.quick(root.key); }
+    }
+
+    HorizontalLayout {
+        padding: Theme.space-4;
+        spacing: Theme.space-3;
+
+        Badge {
+            icon: root.icon;
+            has-icon: true;
+            tint: Theme.color-accent;
+            size: "lg";
+            soft: true;
+        }
+        VerticalLayout {
+            horizontal-stretch: 1;
+            spacing: Theme.space-1;
+            alignment: center;
+
+            Text {
+                text: I18n.t("home:quick." + root.key + ".title");
+                color: Theme.color-text;
+                font-size: Theme.text-md;
+                font-weight: 600;
+                wrap: word-wrap;
+            }
+            Text {
+                text: I18n.t("home:quick." + root.key + ".text");
+                color: Theme.color-textMuted;
+                font-size: Theme.text-sm;
+                wrap: word-wrap;
+            }
+        }
+    }
+}
+
+component Heading inherits Text {
+    color: Theme.color-textMuted;
+    font-size: Theme.text-md;
+    font-weight: 500;
+}
+
+export component Home inherits VerticalLayout {
+    property <string> state: !App.office.present ? "empty" : App.license-state == "activated" ? "ready" : App.license-state == "checking" ? "checking" : "inactive";
+    property <string> title: App.office.suite != "" ? (App.office.has-product ? App.office.product-name : I18n.t("home:officeFallback")) + " " + App.office.suite : App.office.apps.length > 0 ? I18n.list(App.office.app-names) : App.office.has-product ? App.office.product-name : I18n.t("home:officeFallback");
+
+    property <color> license-tone: App.license-state == "activated" ? Theme.color-success : App.license-state == "checking" ? Theme.color-textFaint : Theme.color-warning;
+
+    spacing: Theme.space-4;
+    alignment: start;
+
+    VerticalLayout {
+        spacing: Theme.space-1;
+        padding-bottom: Theme.space-1;
+
+        Text {
+            text: I18n.t("home:titles." + root.state);
+            color: Theme.color-text;
+            font-family: Theme.font-display;
+            font-size: Theme.text-3xl;
+            font-weight: 600;
+            letter-spacing: Theme.tracking-tight;
+            wrap: word-wrap;
+        }
+        Text {
+            text: I18n.t("home:subtitle");
+            color: Theme.color-textMuted;
+            font-size: Theme.text-lg;
+            wrap: word-wrap;
+        }
+    }
+
+    HorizontalLayout {
+        spacing: Theme.space-4;
+
+        Panel {
+            horizontal-stretch: 1;
+
+            Heading { text: I18n.t("home:yourOffice"); }
+            if App.office.present && App.office.apps.length > 0: HorizontalLayout {
+                spacing: Theme.space-2;
+                alignment: start;
+
+                for app in App.office.apps: Badge {
+                    label: app.abbreviation;
+                    tint: app.tint;
+                    size: "xl";
+                }
+            }
+            if App.office.present: HorizontalLayout {
+                spacing: Theme.space-4;
+
+                if App.office.apps.length == 0: Badge {
+                    label: App.office.has-product ? App.office.product-abbreviation : I18n.t("home:officeBadge");
+                    tint: App.office.has-product ? App.office.product-tint : Theme.color-accent;
+                    size: "xl";
+                }
+                VerticalLayout {
+                    horizontal-stretch: 1;
+                    spacing: Theme.space-1;
+                    alignment: center;
+
+                    Text {
+                        text: root.title;
+                        color: Theme.color-text;
+                        font-size: Theme.text-xl;
+                        font-weight: 600;
+                        wrap: word-wrap;
+                    }
+                    Text {
+                        text: I18n.tv("home:officeDetails", [
+                            { name: "version", value: App.office.version },
+                            { name: "bits", value: I18n.tv("home:bits", [{ name: "bits", value: App.office.bits }]) },
+                            { name: "language", value: I18n.office-language(App.office.language) },
+                        ]);
+                        color: Theme.color-textMuted;
+                        font-size: Theme.text-sm;
+                        wrap: word-wrap;
+                    }
+                    if App.office.add-ons.length > 0: Text {
+                        text: I18n.tv("home:addOns", [{ name: "list", value: I18n.list(App.office.add-ons) }]);
+                        color: Theme.color-textMuted;
+                        font-size: Theme.text-sm;
+                        wrap: word-wrap;
+                    }
+                }
+            }
+            if App.office.present: HorizontalLayout {
+                spacing: Theme.space-3;
+
+                HorizontalLayout {
+                    horizontal-stretch: 1;
+                    spacing: Theme.space-2;
+                    alignment: start;
+
+                    Glyph {
+                        icon: App.license-state == "activated" ? IconSet.Check : App.license-state == "checking" ? IconSet.LoaderCircle : IconSet.CircleAlert;
+                        size: Theme.text-xl;
+                        stroke: root.license-tone;
+                    }
+                    Text {
+                        text: I18n.t("home:license." + App.license-state);
+                        color: root.license-tone;
+                        font-weight: 600;
+                        vertical-alignment: center;
+                    }
+                }
+                if App.license-state == "notActivated" || App.license-state == "unreadable": Button {
+                    text: I18n.t("home:activateNow");
+                    variant: "ghost";
+                    clicked => { App.go("activate"); }
+                }
+            }
+            if !App.office.present: VerticalLayout {
+                spacing: Theme.space-1;
+
+                Text {
+                    text: I18n.t("home:noOffice");
+                    color: Theme.color-text;
+                    font-size: Theme.text-xl;
+                    font-weight: 600;
+                    wrap: word-wrap;
+                }
+                Text {
+                    text: I18n.t("home:noOfficeHint");
+                    color: Theme.color-textMuted;
+                    font-size: Theme.text-sm;
+                    wrap: word-wrap;
+                }
+            }
+        }
+
+        Panel {
+            horizontal-stretch: 1;
+            tinted: true;
+            classic: App.recommended.classic;
+
+            Heading { text: I18n.t("home:fits"); }
+            HorizontalLayout {
+                spacing: Theme.space-4;
+
+                Year {
+                    key: App.recommended.key;
+                    tint: App.recommended.tint;
+                }
+                VerticalLayout {
+                    horizontal-stretch: 1;
+                    spacing: Theme.space-1;
+                    alignment: center;
+
+                    Text {
+                        text: App.recommended.name;
+                        color: Theme.color-text;
+                        font-size: Theme.text-xl;
+                        font-weight: 600;
+                        wrap: word-wrap;
+                    }
+                    Text {
+                        text: I18n.t("recommendation:reasons." + App.recommendation-reason);
+                        color: Theme.color-textMuted;
+                        font-size: Theme.text-sm;
+                        wrap: word-wrap;
+                    }
+                }
+            }
+            HorizontalLayout {
+                spacing: Theme.space-2;
+                alignment: start;
+
+                Button {
+                    text: I18n.tv("home:installProduct", [{ name: "product", value: App.recommended.name }]);
+                    variant: App.recommended.classic ? "caution" : "primary";
+                    enabled: !App.busy;
+                    clicked => { App.choose-recommended(); }
+                }
+                Button {
+                    text: I18n.t("home:seeAll");
+                    variant: "ghost";
+                    clicked => { App.start-install(); }
+                }
+            }
+        }
+    }
+
+    HorizontalLayout {
+        spacing: Theme.space-3;
+
+        Quick { horizontal-stretch: 1; key: "repair"; icon: IconSet.Wrench; enabled: App.office.present; }
+        Quick { horizontal-stretch: 1; key: "key"; icon: IconSet.KeyRound; enabled: App.office.present; }
+        Quick { horizontal-stretch: 1; key: "offline"; icon: IconSet.Download; enabled: true; }
+    }
+
+    for notice in App.notices: NoticeBox {
+        tone: notice.tone;
+        text: I18n.tv(notice.key, notice.args);
+    }
+
+    if !App.machine.admin: HorizontalLayout {
+        spacing: Theme.space-3;
+
+        NoticeBox {
+            horizontal-stretch: 1;
+            tone: "error";
+            text: I18n.t("home:noAdmin");
+        }
+        Button {
+            text: I18n.t("admin:relaunch");
+            variant: "danger";
+            icon: IconSet.ShieldAlert;
+            has-icon: true;
+            clicked => { App.relaunch-as-admin(); }
+        }
+    }
+}

@@ -1,0 +1,178 @@
+import { Theme } from "theme.slint";
+import { IconSet } from "@lucide";
+import { I18n } from "i18n.slint";
+import { App, Choice } from "state.slint";
+import { Button, SectionTitle, Segmented } from "widgets.slint";
+
+component SettingRow inherits Rectangle {
+    in property <string> title;
+    in property <string> hint;
+
+    border-radius: Theme.radius-xl;
+    border-width: Theme.border-hairline;
+    border-color: Theme.color-line;
+    background: Theme.color-raised;
+
+    HorizontalLayout {
+        padding: Theme.space-4;
+        spacing: Theme.space-4;
+
+        VerticalLayout {
+            horizontal-stretch: 1;
+            spacing: Theme.space-1;
+            alignment: center;
+
+            Text {
+                text: root.title;
+                color: Theme.color-text;
+                font-size: Theme.text-lg;
+                font-weight: 600;
+                wrap: word-wrap;
+            }
+            Text {
+                text: root.hint;
+                color: Theme.color-textMuted;
+                font-size: Theme.text-sm;
+                wrap: word-wrap;
+            }
+        }
+        VerticalLayout {
+            alignment: center;
+
+            @children
+        }
+    }
+}
+
+component Kbd inherits Rectangle {
+    in property <string> text;
+
+    border-radius: Theme.radius-sm;
+    border-width: Theme.border-hairline;
+    border-color: Theme.color-line;
+    background: Theme.color-panel;
+
+    HorizontalLayout {
+        padding-left: Theme.space-2;
+        padding-right: Theme.space-2;
+        padding-top: Theme.space-1;
+        padding-bottom: Theme.space-1;
+
+        Text {
+            text: root.text;
+            color: Theme.color-text;
+            font-size: Theme.text-sm;
+            font-weight: 600;
+        }
+    }
+}
+
+export component Settings inherits VerticalLayout {
+    property <[Choice]> checks: [
+        { value: "start", label: I18n.t("settings:checks.start") },
+        { value: "hand", label: I18n.t("settings:checks.hand") },
+    ];
+
+    spacing: Theme.space-3;
+    alignment: start;
+
+    SectionTitle {
+        text: I18n.t("settings:look");
+        first: true;
+    }
+    SettingRow {
+        title: I18n.t("settings:theme");
+        hint: I18n.t("settings:themeHint");
+
+        Segmented {
+            options: App.themes;
+            value: App.theme;
+            picked(theme) => { App.set-theme(theme); }
+        }
+    }
+    SettingRow {
+        title: I18n.t("settings:language");
+        hint: I18n.t("settings:languageHint");
+
+        Segmented {
+            options: App.languages;
+            value: I18n.language;
+            picked(language) => { App.set-language(language); }
+        }
+    }
+    SectionTitle {
+        text: I18n.t("settings:updates");
+    }
+    SettingRow {
+        title: I18n.tv("settings:version", [{ name: "version", value: App.version }]);
+        hint: App.update-version != "" ? I18n.tv("update:available", [{ name: "version", value: App.update-version }]) : I18n.t("settings:updatesHint");
+
+        Button {
+            text: I18n.t(App.checking-update ? "settings:checking" : "settings:checkNow");
+            variant: "ghost";
+            icon: IconSet.RefreshCw;
+            has-icon: true;
+            enabled: !App.checking-update;
+            clicked => { App.check-update-now(); }
+        }
+    }
+    SettingRow {
+        title: I18n.t("settings:checkWhen");
+        hint: I18n.t("settings:checkWhenHint");
+
+        Segmented {
+            options: root.checks;
+            value: App.check-on-start ? "start" : "hand";
+            picked(check) => { App.set-check-on-start(check == "start"); }
+        }
+    }
+    SectionTitle {
+        text: I18n.t("settings:shortcuts");
+    }
+    for row in App.shortcut-rows: HorizontalLayout {
+        spacing: Theme.space-3;
+
+        for shortcut in row.items: Rectangle {
+            horizontal-stretch: 1;
+            preferred-width: 0;
+            border-radius: Theme.radius-lg;
+            border-width: Theme.border-hairline;
+            border-color: Theme.color-line;
+
+            HorizontalLayout {
+                padding-left: Theme.space-4;
+                padding-right: Theme.space-4;
+                padding-top: Theme.space-3;
+                padding-bottom: Theme.space-3;
+                spacing: Theme.space-3;
+
+                for key[index] in shortcut.keys: HorizontalLayout {
+                    spacing: Theme.space-1;
+
+                    if index > 0: Text {
+                        text: "+";
+                        color: Theme.color-textFaint;
+                        vertical-alignment: center;
+                    }
+                    VerticalLayout {
+                        alignment: center;
+
+                        Kbd { text: key; }
+                    }
+                }
+                Text {
+                    horizontal-stretch: 1;
+                    text: I18n.t("settings:keys." + shortcut.label);
+                    color: Theme.color-textMuted;
+                    font-size: Theme.text-sm;
+                    vertical-alignment: center;
+                    wrap: word-wrap;
+                }
+            }
+        }
+        for _ in App.shortcut-columns - row.items.length: Rectangle {
+            horizontal-stretch: 1;
+            preferred-width: 0;
+        }
+    }
+}
