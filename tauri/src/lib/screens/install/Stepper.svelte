@@ -16,9 +16,9 @@
         disabled={app.busy}
         onclick={() => (app.installStep = step)}
       >
-        <i
-          >{#if index < current}<Check size={12} strokeWidth={3} />{:else}{index + 1}{/if}</i
-        >{t(`install:steps.${step}`)}
+        <i>
+          {#if index < current}<Check size={12} strokeWidth={3} />{:else}{index + 1}{/if}
+        </i>{t(`install:steps.${step}`)}
       </button>
     </li>
   {/each}

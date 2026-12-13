@@ -90,9 +90,9 @@
       {@const status = statusOf(index)}
       {@const seconds = secondsOf(index)}
       <li class={status}>
-        <i
-          >{#if status === 'done'}<Check size={12} strokeWidth={3} />{/if}</i
-        >
+        <i>
+          {#if status === 'done'}<Check size={12} strokeWidth={3} />{/if}
+        </i>
         <div class="text">
           <b>{t(`progress:steps.${step}.title`)}</b>
           <span>{hintOf(index)}</span>

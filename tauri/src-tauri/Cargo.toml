@@ -17,7 +17,7 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 ts-rs = { version = "12", features = ["no-serde-warnings"] }
 reqwest = { version = "0.13", default-features = false, features = ["json", "native-tls"] }
-sha2 = "0.10"
+sha2 = "0.11"
 tauri-plugin-notification = "2"
 
 [profile.release]
