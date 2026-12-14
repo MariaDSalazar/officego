@@ -13,7 +13,7 @@ los invoca a través de un puente. Un arreglo en `src/2-motor.ps1` vale para las
 | `motor-api.ps1` | El puente: recibe la petición en la variable `OFFICEGO_PAYLOAD` (JSON, sin líos de comillas) y responde en UTF-8 con los nombres que espera Rust. Consultas: una línea `{"data":…}` o `{"error":…}`. Tareas: una línea por evento y al final `done` o `failed`. Lo vacío no se envía: en PowerShell 5.1 un `$(if …)` sin salida sale en el JSON como `{}` y no como `null`. Instalar por el ODT va en dos tiempos, `/download` a una carpeta con el avance medido en el disco y `/configure` desde ella. |
 | `src/engine.rs` | Escribe el motor una vez por ejecución, llama a Windows PowerShell por su ruta completa y tipa cada respuesta. Una tarea siempre termina: si PowerShell muere a mitad, devuelve `engineStopped` con el final de su error, y si la línea final no encaja, `engineAnswer` con lo que llegó. `stop` corta la tarea en curso con todo lo que abrió y la da por `stopped`. |
 | `src/model.rs`, `src/errors.rs` | Los tipos que responde el motor y `AppError`, cuyos códigos se pintan como `errors:<código>`. |
-| `src/updates.rs` | La última release de GitHub, la descarga del instalador, su comprobación con el SHA-256 que publica GitHub y el arranque del instalador encima con `/P /UPDATE /R`. |
+| `src/updates.rs` | La última release de GitHub con las viñetas de sus notas, la descarga del instalador, su comprobación con el SHA-256 que publica GitHub y el arranque del instalador encima con `/P /UPDATE /R`. |
 | `src/app.rs` | El controlador: el estado de la interfaz, lo que hace cada botón y lo que se le pasa a Slint. |
 | `src/selection.rs` | Las reglas de la selección (qué apps trae cada edición, complementos por versión), las mismas que `Ajustar-Seleccion` en la 1.x. |
 | `src/i18n.rs` | Los textos de `locales/` con números, listas y plurales según el idioma (ICU). |
@@ -57,7 +57,7 @@ Versionado semántico: PATCH solo arregla, MINOR añade funciones, MAJOR cambia 
 el usuario tiene que saber.
 
 1. Subir `version` en `Cargo.toml` (la app, el instalador y la pantalla Ayuda la leen de ahí) y, si cambió la 1.x, `$script:VERSION` en `src/0-parametros.ps1` de la raíz y `./build.sh`.
-2. Reemplazar `CHANGELOG.md` de la raíz con lo cambiado desde la última versión: son las notas del release. Y poner lo más importante en `changes` de `locales/*/update.json`: la ventana de actualización de quien tenga la versión anterior lo lee de la etiqueta nueva.
+2. Reemplazar `CHANGELOG.md` de la raíz con lo cambiado desde la última versión, una viñeta `- ` por cambio: son las notas del release, y la ventana de actualización de quien tenga la versión anterior las muestra tal cual.
 3. En un Windows 10 u 11 de escritorio, `cargo test -- --ignored`: corre el motor de verdad, que el CI no prueba porque su runner es un Windows Server virtual.
 4. Commit, push y `git tag v3.0.0 && git push origin v3.0.0`. El CI solo corre con la etiqueta: nada se compila en cada push.
 

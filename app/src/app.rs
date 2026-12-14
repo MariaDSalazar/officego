@@ -617,8 +617,7 @@ impl Controller {
 
     /// Asks GitHub for a newer version; false when GitHub could not be reached.
     async fn check_for_update(self: &Rc<Self>) -> bool {
-        let language = self.state.borrow().language.clone();
-        let result = off_thread(move || block_on(updates::check(&language))).await;
+        let result = off_thread(|| block_on(updates::latest())).await;
         let reached = result.is_ok();
         {
             let mut state = self.state.borrow_mut();

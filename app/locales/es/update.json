@@ -9,8 +9,5 @@
   "now": "Actualizar ahora",
   "download": "Ir a la descarga",
   "launching": "Abriendo el instalador…",
-  "installHint": "Al terminar, OfficeGo se cierra, se actualiza y se vuelve a abrir solo.",
-  "changes": [
-    "El selector de idioma de Office se ve bien en tema claro y en oscuro, sea cual sea el tema de Windows."
-  ]
+  "installHint": "Al terminar, OfficeGo se cierra, se actualiza y se vuelve a abrir solo."
 }

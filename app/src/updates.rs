@@ -1,6 +1,5 @@
 use crate::errors::{AppError, Result};
 use serde::{Deserialize, Serialize};
-use serde_json::Value;
 use sha2::{Digest, Sha256};
 use std::{
     io::Write,
@@ -9,8 +8,6 @@ use std::{
 };
 
 const LATEST_RELEASE: &str = "https://api.github.com/repos/MariaDSalazar/officego/releases/latest";
-/// The repository's files at any tag, where `app/locales/<language>/update.json` lives.
-const REPOSITORY_FILES: &str = "https://raw.githubusercontent.com/MariaDSalazar/officego";
 const GITHUB_JSON: &str = "application/vnd.github+json";
 /// The NSIS installer; the portable executable and the PowerShell files ship beside it.
 const INSTALLER_SUFFIX: &str = "-setup.exe";
@@ -20,6 +17,9 @@ const UNINSTALLER: &str = "uninstall.exe";
 const INSTALLER_UPDATE_ARGS: [&str; 3] = ["/P", "/UPDATE", "/R"];
 const UPDATE_FOLDER: &str = "OfficeGo-update";
 const SHA256_PREFIX: &str = "sha256:";
+/// How a line of the release notes, which are `CHANGELOG.md`, starts a change.
+const BULLET: &str = "- ";
+const CODE_MARK: char = '`';
 const CHECK_TIMEOUT: Duration = Duration::from_secs(10);
 const DOWNLOAD_TIMEOUT: Duration = Duration::from_secs(600);
 const CURRENT_VERSION: &str = env!("CARGO_PKG_VERSION");
@@ -31,7 +31,7 @@ const USER_AGENT: &str = concat!("officego/", env!("CARGO_PKG_VERSION"));
 pub struct Release {
     pub version: String,
     pub notes_url: String,
-    /// What the version brings, in the app's language; empty when it could not be read.
+    /// What the version brings, as its release notes list it.
     pub highlights: Vec<String>,
     /// Whether this copy was installed and can update itself; a portable one opens the release page.
     pub installable: bool,
@@ -47,6 +47,8 @@ pub struct Release {
 struct ReleaseAnswer {
     tag_name: String,
     html_url: String,
+    #[serde(default)]
+    body: Option<String>,
     assets: Vec<AssetAnswer>,
 }
 
@@ -75,7 +77,7 @@ fn newer_release(answer: ReleaseAnswer, current: &str, installable: bool) -> Opt
     is_newer(&answer.tag_name, current).then(|| Release {
         version: answer.tag_name.trim_start_matches('v').to_string(),
         notes_url: answer.html_url,
-        highlights: Vec::new(),
+        highlights: answer.body.as_deref().map(highlights).unwrap_or_default(),
         installable,
         installer_url: installer.browser_download_url,
         size: installer.size,
@@ -94,22 +96,9 @@ pub async fn latest() -> Result<Option<Release>> {
     Ok(newer_release(answer, CURRENT_VERSION, installed()))
 }
 
-/// Like `latest`, with what the new version brings in `language`.
-pub async fn check(language: &str) -> Result<Option<Release>> {
-    let Some(release) = latest().await? else { return Ok(None) };
-    let highlights = read_highlights(&release.version, language).await.unwrap_or_default();
-    Ok(Some(Release { highlights, ..release }))
-}
-
-async fn read_highlights(version: &str, language: &str) -> Result<Vec<String>> {
-    let url = format!("{REPOSITORY_FILES}/v{version}/app/locales/{language}/update.json");
-    let texts: Value = client(CHECK_TIMEOUT)?.get(url).send().await?.error_for_status()?.json().await?;
-    Ok(highlights(&texts))
-}
-
-/// The texts listed under `changes`, in their order.
-fn highlights(texts: &Value) -> Vec<String> {
-    texts["changes"].as_array().map_or_else(Vec::new, |changes| changes.iter().filter_map(Value::as_str).map(String::from).collect())
+/// The bullets of the release notes, in their order and without Markdown code marks.
+fn highlights(notes: &str) -> Vec<String> {
+    notes.lines().filter_map(|line| line.trim().strip_prefix(BULLET)).map(|change| change.replace(CODE_MARK, "")).collect()
 }
 
 fn hex(bytes: &[u8]) -> String {
@@ -156,6 +145,7 @@ mod tests {
         serde_json::from_value(json!({
             "tag_name": tag,
             "html_url": "https://github.com/MariaDSalazar/officego/releases/tag/v2.4.0",
+            "body": "- Se arreglo la clave\r\n- Se cambio el `configuration.xml`\r\n",
             "assets": [
                 { "name": "OfficeGo-portable.exe", "browser_download_url": "https://example.com/portable", "size": 1, "digest": null },
                 { "name": asset, "browser_download_url": "https://example.com/installer", "size": 3, "digest": "sha256:ABC" }
@@ -175,14 +165,14 @@ mod tests {
             (release.version.as_str(), release.installer_url.as_str(), release.sha256.as_deref()),
             ("2.5.0", "https://example.com/installer", Some("abc"))
         );
+        assert_eq!(release.highlights, ["Se arreglo la clave", "Se cambio el configuration.xml"]);
         assert!(newer_release(answer("v2.5.0", "OfficeGo.ps1"), "2.4.0", true).is_none());
         assert!(newer_release(answer("v2.4.0", "OfficeGo-setup.exe"), "2.4.0", true).is_none());
     }
 
     #[test]
-    fn reads_the_highlights_in_their_order() {
-        let texts = json!({ "title": "OfficeGo", "changes": ["Inicio nuevo", "Ajustes", "Atajos"] });
-        assert_eq!(highlights(&texts), ["Inicio nuevo", "Ajustes", "Atajos"]);
-        assert!(highlights(&json!({ "title": "OfficeGo" })).is_empty());
+    fn reads_the_bullets_of_the_notes_in_their_order() {
+        assert_eq!(highlights("Notas\n- Inicio nuevo\n  - Ajustes\n\nTexto suelto\n- Atajos"), ["Inicio nuevo", "Ajustes", "Atajos"]);
+        assert!(highlights("Sin cambios").is_empty());
     }
 }

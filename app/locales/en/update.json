@@ -9,8 +9,5 @@
   "now": "Update now",
   "download": "Go to the download",
   "launching": "Opening the installer…",
-  "installHint": "When it finishes, OfficeGo closes, updates and opens again by itself.",
-  "changes": [
-    "The Office language picker now shows in both light and dark themes, whatever the Windows theme is."
-  ]
+  "installHint": "When it finishes, OfficeGo closes, updates and opens again by itself."
 }
