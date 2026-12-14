@@ -1,3 +1,4 @@
 - Se añadió Guardar junto a Copiar en el paso Revisar de Instalar, para llevarse el `configuration.xml` a un archivo.
 - Se añadió Abrir un configuration.xml en Herramientas: carga la elección de un archivo, guardado con OfficeGo o propio, y la deja lista para revisar en Instalar.
 - Se cambió la ventana de actualización para mostrar las novedades directamente de las notas de cada versión en GitHub.
+- Se añadió la firma de las actualizaciones: la app solo ofrece e instala una versión nueva si su instalador viene firmado con la clave de OfficeGo.

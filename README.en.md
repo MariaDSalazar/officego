@@ -55,7 +55,7 @@ OfficeGo checks your computer, tells you which Office version fits it and downlo
 - Download [`OfficeGo-setup.exe`](https://github.com/MariaDSalazar/officego/releases/latest/download/OfficeGo-setup.exe) and open it. It installs for your user in `%LOCALAPPDATA%\OfficeGo`, without admin rights, with a Start menu shortcut (the desktop one is optional)
 - The installer is not signed, so Windows warns the first time: **More info** → **Run anyway**
 - Installing Office does need admin rights: if you opened OfficeGo without them, it offers **Restart with permissions**
-- On start, OfficeGo asks GitHub whether there is a new version. If there is, a window shows what it brings: **Update now** downloads it, checks its SHA-256, closes, installs on top and opens again; **Later** stops asking about that version
+- On start, OfficeGo asks GitHub whether there is a new version. If there is, a window shows what it brings: **Update now** downloads it, checks its SHA-256 and OfficeGo's signature, closes, installs on top and opens again; **Later** stops asking about that version
 - **Settings** → **Check now** looks whenever you want, and **When to check** can leave it to you
 - Nothing to install? [`OfficeGo-portable.exe`](https://github.com/MariaDSalazar/officego/releases/latest/download/OfficeGo-portable.exe) is the same app in one file, to carry on a USB stick; when there is a new version it takes you to its page
 

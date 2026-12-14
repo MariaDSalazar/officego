@@ -56,7 +56,7 @@ OfficeGo mira tu equipo, te dice qué versión de Office le cabe y la baja de lo
 - Descarga [`OfficeGo-setup.exe`](https://github.com/MariaDSalazar/officego/releases/latest/download/OfficeGo-setup.exe) y ábrelo. Se instala para tu usuario en `%LOCALAPPDATA%\OfficeGo`, sin pedir permisos, con un acceso en el menú Inicio (el del escritorio es opcional)
 - El instalador no está firmado, así que Windows avisa la primera vez: **Más información** → **Ejecutar de todas formas**
 - Instalar Office sí necesita permisos de administrador: si abriste OfficeGo sin ellos, te ofrece **Reiniciar con permisos**
-- Al abrir, OfficeGo pregunta a GitHub si hay versión nueva. Si la hay, sale una ventana con lo que trae: **Actualizar ahora** la baja, comprueba su SHA-256, se cierra, se instala encima y se vuelve a abrir; **Más tarde** deja de preguntar por esa versión
+- Al abrir, OfficeGo pregunta a GitHub si hay versión nueva. Si la hay, sale una ventana con lo que trae: **Actualizar ahora** la baja, comprueba su SHA-256 y la firma de OfficeGo, se cierra, se instala encima y se vuelve a abrir; **Más tarde** deja de preguntar por esa versión
 - **Ajustes** → **Buscar ahora** lo mira cuando quieras, y **Cuándo buscar** lo deja solo a mano
 - ¿Sin instalar nada? [`OfficeGo-portable.exe`](https://github.com/MariaDSalazar/officego/releases/latest/download/OfficeGo-portable.exe) es la misma app en un archivo, para llevar en un USB; cuando hay versión nueva te lleva a su página
 

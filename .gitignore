@@ -8,3 +8,6 @@ OfficeGo.exe
 
 # Página web: restos del inspector de diseño
 web/.taste-skill/
+
+# Claves privadas: nunca al repositorio
+*.pem

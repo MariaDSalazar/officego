@@ -22,6 +22,7 @@ los invoca a través de un puente. Un arreglo en `src/2-motor.ps1` vale para las
 | `ui/*.slint` | Las siete pantallas, la barra lateral, el diálogo (`Modal`) y la ventana de actualización. `state.slint` es todo lo que Rust y Slint se pasan. |
 | `locales/<idioma>/<espacio>.json` | Todo el texto que se ve. Español es la base; inglés va igual. |
 | `design/tokens.json` | Colores, espacios, letra, bordes y tamaños. `build.rs` los convierte en el global `Theme` de Slint. |
+| `installer/firmar.sh`, `installer/firma-officego.pub` | La firma de las actualizaciones: la clave privada Ed25519 vive fuera del repositorio (`~/.officego/firma-officego.pem`) y la pública va dentro de la app. La app solo ofrece una versión cuando su instalador trae `OfficeGo-setup.exe.sig` y la firma del SHA-256 coincide. |
 | `installer/officego.nsi` | El instalador por usuario: la misma carpeta, la misma entrada de «Agregar o quitar programas» y los mismos parámetros `/P /UPDATE /R` que el de la 2.x, para que la 2.6 se actualice encima. Toma la versión del propio `officego.exe`. |
 
 ## Cómo se amplía
@@ -59,7 +60,8 @@ el usuario tiene que saber.
 1. Subir `version` en `Cargo.toml` (la app, el instalador y la pantalla Ayuda la leen de ahí) y, si cambió la 1.x, `$script:VERSION` en `src/0-parametros.ps1` de la raíz y `./build.sh`.
 2. Reemplazar `CHANGELOG.md` de la raíz con lo cambiado desde la última versión, una viñeta `- ` por cambio: son las notas del release, y la ventana de actualización de quien tenga la versión anterior las muestra tal cual.
 3. En un Windows 10 u 11 de escritorio, `cargo test -- --ignored`: corre el motor de verdad, que el CI no prueba porque su runner es un Windows Server virtual.
-4. Commit, push y `git tag v3.0.0 && git push origin v3.0.0`. El CI solo corre con la etiqueta: nada se compila en cada push.
+4. Commit, push y `git tag v3.1.0 && git push origin v3.1.0`. El CI solo corre con la etiqueta: nada se compila en cada push.
+5. Cuando el CI publique la release, firmar el instalador desde el equipo que guarda la clave: `bash app/installer/firmar.sh v3.1.0`. Sube `OfficeGo-setup.exe.sig`, y hasta entonces las copias instaladas no ofrecen la versión nueva.
 
 `.github/workflows/compilar.yml` comprueba que la etiqueta coincide con la versión,
 corre todas las comprobaciones de las dos versiones y publica `OfficeGo.exe`,

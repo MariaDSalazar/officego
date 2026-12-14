@@ -1,1 +1,2 @@
 app/** text=auto eol=lf
+app/installer/*.pub binary

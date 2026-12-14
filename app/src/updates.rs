@@ -1,4 +1,5 @@
 use crate::errors::{AppError, Result};
+use ed25519_dalek::{Signature, VerifyingKey};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::{
@@ -17,6 +18,10 @@ const UNINSTALLER: &str = "uninstall.exe";
 const INSTALLER_UPDATE_ARGS: [&str; 3] = ["/P", "/UPDATE", "/R"];
 const UPDATE_FOLDER: &str = "OfficeGo-update";
 const SHA256_PREFIX: &str = "sha256:";
+/// The publisher's Ed25519 signature of the installer's SHA-256, uploaded beside it after each release.
+const SIGNATURE_SUFFIX: &str = ".sig";
+/// The public half of the signing key; the private half stays on the publisher's computer.
+const UPDATE_KEY: &[u8; 32] = include_bytes!("../installer/firma-officego.pub");
 /// How a line of the release notes, which are `CHANGELOG.md`, starts a change.
 const BULLET: &str = "- ";
 const CODE_MARK: char = '`';
@@ -37,6 +42,8 @@ pub struct Release {
     pub installable: bool,
     #[serde(skip)]
     installer_url: String,
+    #[serde(skip)]
+    signature_url: String,
     #[serde(skip)]
     size: u64,
     #[serde(skip)]
@@ -72,16 +79,19 @@ pub fn installed() -> bool {
     std::env::current_exe().is_ok_and(|exe| exe.with_file_name(UNINSTALLER).exists())
 }
 
+/// The release when it is newer and its installer is already signed; until then it is not offered.
 fn newer_release(answer: ReleaseAnswer, current: &str, installable: bool) -> Option<Release> {
-    let installer = answer.assets.into_iter().find(|asset| asset.name.to_lowercase().ends_with(INSTALLER_SUFFIX))?;
+    let installer = answer.assets.iter().find(|asset| asset.name.to_lowercase().ends_with(INSTALLER_SUFFIX))?;
+    let signature = answer.assets.iter().find(|asset| asset.name == format!("{}{SIGNATURE_SUFFIX}", installer.name))?;
     is_newer(&answer.tag_name, current).then(|| Release {
         version: answer.tag_name.trim_start_matches('v').to_string(),
-        notes_url: answer.html_url,
+        notes_url: answer.html_url.clone(),
         highlights: answer.body.as_deref().map(highlights).unwrap_or_default(),
         installable,
-        installer_url: installer.browser_download_url,
+        installer_url: installer.browser_download_url.clone(),
+        signature_url: signature.browser_download_url.clone(),
         size: installer.size,
-        sha256: installer.digest.and_then(|digest| digest.strip_prefix(SHA256_PREFIX).map(str::to_lowercase)),
+        sha256: installer.digest.as_deref().and_then(|digest| digest.strip_prefix(SHA256_PREFIX).map(str::to_lowercase)),
     })
 }
 
@@ -101,11 +111,16 @@ fn highlights(notes: &str) -> Vec<String> {
     notes.lines().filter_map(|line| line.trim().strip_prefix(BULLET)).map(|change| change.replace(CODE_MARK, "")).collect()
 }
 
+fn signed(digest: &[u8], signature: &[u8], key: &[u8; 32]) -> bool {
+    let (Ok(key), Ok(signature)) = (VerifyingKey::from_bytes(key), Signature::from_slice(signature)) else { return false };
+    key.verify_strict(digest, &signature).is_ok()
+}
+
 fn hex(bytes: &[u8]) -> String {
     bytes.iter().map(|byte| format!("{byte:02x}")).collect()
 }
 
-/// Downloads the installer into `dir`, reporting the share done (0-1), and checks its SHA-256.
+/// Downloads the installer into `dir`, reporting the share done (0-1), and checks its SHA-256 and signature.
 pub async fn download(release: &Release, dir: &Path, mut progress: impl FnMut(f64)) -> Result<PathBuf> {
     std::fs::create_dir_all(dir)?;
     let path = dir.join(format!("OfficeGo-{}{INSTALLER_SUFFIX}", release.version));
@@ -121,7 +136,10 @@ pub async fn download(release: &Release, dir: &Path, mut progress: impl FnMut(f6
     }
     file.flush()?;
     drop(file);
-    let intact = received == release.size && release.sha256.as_deref().is_none_or(|expected| hex(&hash.finalize()) == expected);
+    let digest = hash.finalize();
+    let signature = client(CHECK_TIMEOUT)?.get(&release.signature_url).send().await?.error_for_status()?.bytes().await?;
+    let intact =
+        received == release.size && release.sha256.as_deref().is_none_or(|expected| hex(&digest) == expected) && signed(&digest, &signature, UPDATE_KEY);
     if !intact {
         std::fs::remove_file(&path)?;
         return Err(AppError::BadDownload);
@@ -139,7 +157,12 @@ pub async fn install(release: &Release, progress: impl FnMut(f64)) -> Result<()>
 #[cfg(test)]
 mod tests {
     use super::*;
+    use ed25519_dalek::{Signer, SigningKey};
     use serde_json::json;
+
+    /// The publisher key's signature, made with `openssl pkeyutl -rawin`, of the SHA-256 of "OfficeGo".
+    const PUBLISHER_SAMPLE: &str =
+        "868e175f13434633edce381827d5e7b779000403e149dfcd0109b7322b5003620f89053277fbf0aab0e97a0654a4b0239ccf57e57ea9eec67519ed2a76f56709";
 
     fn answer(tag: &str, asset: &str) -> ReleaseAnswer {
         serde_json::from_value(json!({
@@ -148,7 +171,8 @@ mod tests {
             "body": "- Se arreglo la clave\r\n- Se cambio el `configuration.xml`\r\n",
             "assets": [
                 { "name": "OfficeGo-portable.exe", "browser_download_url": "https://example.com/portable", "size": 1, "digest": null },
-                { "name": asset, "browser_download_url": "https://example.com/installer", "size": 3, "digest": "sha256:ABC" }
+                { "name": asset, "browser_download_url": "https://example.com/installer", "size": 3, "digest": "sha256:ABC" },
+                { "name": format!("{asset}.sig"), "browser_download_url": "https://example.com/signature", "size": 64, "digest": null }
             ]
         }))
         .unwrap()
@@ -168,6 +192,27 @@ mod tests {
         assert_eq!(release.highlights, ["Se arreglo la clave", "Se cambio el configuration.xml"]);
         assert!(newer_release(answer("v2.5.0", "OfficeGo.ps1"), "2.4.0", true).is_none());
         assert!(newer_release(answer("v2.4.0", "OfficeGo-setup.exe"), "2.4.0", true).is_none());
+        let mut unsigned = answer("v2.5.0", "OfficeGo-setup.exe");
+        unsigned.assets.retain(|asset| !asset.name.ends_with(SIGNATURE_SUFFIX));
+        assert!(newer_release(unsigned, "2.4.0", true).is_none());
+    }
+
+    #[test]
+    fn accepts_only_the_signature_of_the_same_installer() {
+        let key = SigningKey::from_bytes(&[7; 32]);
+        let public = key.verifying_key().to_bytes();
+        let digest = Sha256::digest(b"OfficeGo-setup.exe");
+        let signature = key.sign(&digest).to_bytes();
+        assert!(signed(&digest, &signature, &public));
+        assert!(!signed(&Sha256::digest(b"otro instalador"), &signature, &public));
+        assert!(!signed(&digest, &signature, UPDATE_KEY));
+        assert!(!signed(&digest, &signature[..32], &public));
+    }
+
+    #[test]
+    fn the_publisher_key_verifies_what_openssl_signs() {
+        let signature: Vec<u8> = (0..PUBLISHER_SAMPLE.len()).step_by(2).map(|i| u8::from_str_radix(&PUBLISHER_SAMPLE[i..i + 2], 16).unwrap()).collect();
+        assert!(signed(&Sha256::digest(b"OfficeGo"), &signature, UPDATE_KEY));
     }
 
     #[test]
