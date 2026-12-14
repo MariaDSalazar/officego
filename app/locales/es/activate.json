@@ -34,11 +34,11 @@
   "done": "Office quedó activado.",
   "defenderUnknown": "No se pudo saber si Defender u otro antivirus están encendidos. Si lo están, pueden interrumpir a MAS a mitad de camino.",
   "kinds": {
-    "kms": "🏴‍☠️ Licencia activa, mi piratita",
-    "mak": "🏴‍☠️ Licencia activa, mi piratita"
+    "kms": "Licencia activa, mi piratita",
+    "mak": "Licencia activa, mi piratita",
     "retail": "Licencia de tienda",
     "subscription": "Microsoft 365, por suscripción"
   },
-  "keyEnding": "🔑 Tu clave termina en {{last}}, ¡shhh... secreto de piratas! 😉",
+  "keyEnding": "Tu clave termina en {{last}}, ¡shhh... secreto de piratas!",
   "whereKey": "¿Dónde está tu clave? En la caja o la tarjeta de Office, en el correo de la compra o en account.microsoft.com, en Servicios y suscripciones."
 }
