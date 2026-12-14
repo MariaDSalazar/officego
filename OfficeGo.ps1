@@ -606,12 +606,72 @@ function Start-Reparacion {
 # MAS entra en modo desatendido con cualquier argumento que lleve "/":
 #   if defined _args echo "%_args%" | find /i "/" && set _unattended=1
 # Así que /Ohook activa Office sin mostrar su menú.
+#
+# get.activated.win ya no entrega MAS_AIO.cmd, entrega el lanzador de
+# massgrave: un script de PowerShell con cabecera HTML (para poder pegarlo en
+# una consola) que descarga el .cmd de un commit concreto, comprueba su
+# SHA-256 y lo ejecuta con cmd. Pasárselo a cmd, como se hacía antes, ya no
+# sirve: cmd intenta ejecutar el HTML y el script línea a línea.
+#
+# Por eso se hace lo mismo que el lanzador y aquí dentro: se leen de él el
+# commit y la huella, se baja el .cmd por cualquiera de sus tres espejos y
+# solo se ejecuta si la huella coincide. Así MAS sigue al día sin actualizar
+# OfficeGo, corre oculto y no abre el UAC ni la consola del lanzador.
+$script:MAS_URL  = 'https://get.activated.win'
+$script:MAS_RUTA = '/MAS/All-In-One-Version-KL/MAS_AIO.cmd'
+
+# Del lanzador salen el commit y la huella del MAS que toca bajar. Va aparte
+# para poder probarlo sin salir a internet.
+function Get-DatosMAS([string]$Lanzador) {
+  [pscustomobject]@{
+    Commit = [regex]::Match($Lanzador, '/Microsoft-Activation-Scripts/([0-9a-f]{40})/').Groups[1].Value
+    Huella = [regex]::Match($Lanzador, "releaseHash\s*=\s*'([0-9A-Fa-f]{64})'").Groups[1].Value
+  }
+}
+
+function Get-MAS {
+  param([string]$Destino)
+
+  $datos = Get-DatosMAS ([string](Invoke-RestMethod $script:MAS_URL))
+  if (-not $datos.Commit -or -not $datos.Huella) { return $null }   # lanzador irreconocible
+
+  $urls = @(
+    "https://raw.githubusercontent.com/massgravel/Microsoft-Activation-Scripts/$($datos.Commit)$($script:MAS_RUTA)"
+    "https://dev.azure.com/massgrave/Microsoft-Activation-Scripts/_apis/git/repositories/Microsoft-Activation-Scripts/items?path=$($script:MAS_RUTA)&versionType=Commit&version=$($datos.Commit)"
+    "https://git.activated.win/Microsoft-Activation-Scripts/plain$($script:MAS_RUTA)?id=$($datos.Commit)"
+  )
+
+  foreach ($u in $urls) {
+    try {
+      $archivo = (New-Object Net.WebClient).DownloadData($u)
+      $sha = [BitConverter]::ToString(
+               [Security.Cryptography.SHA256]::Create().ComputeHash($archivo)) -replace '-', ''
+      if ($sha -ne $datos.Huella.ToUpper()) { continue }
+      [IO.File]::WriteAllBytes($Destino, $archivo)
+      return $Destino
+    } catch {}
+  }
+  $null   # sin archivo verificado, Invoke-MAS se va al lanzador
+}
+
 function Invoke-MAS {
   param([ValidateSet('Ohook','HWID','Ohook-Uninstall')][string]$Modo = 'Ohook')
   New-Item -ItemType Directory -Force -Path $script:TRABAJO | Out-Null
+
   $cmd = Join-Path $script:TRABAJO 'MAS.cmd'
-  (Invoke-RestMethod $script:MAS_URL) | Set-Content $cmd -Encoding Ascii
-  Start-Process 'cmd.exe' -ArgumentList "/c `"$cmd`" /$Modo" -WindowStyle Hidden -PassThru
+  if (Get-MAS $cmd) {
+    return Start-Process 'cmd.exe' -ArgumentList "/c `"$cmd`" /$Modo" -WindowStyle Hidden -PassThru
+  }
+
+  # Si el lanzador cambia de forma o ningún espejo entrega el archivo con su
+  # huella, se ejecuta el lanzador tal cual: es lo que documenta massgrave y
+  # así una actualización suya no deja la activación sin salida.
+  $ps1 = Join-Path $script:TRABAJO 'MAS-lanzador.ps1'
+  $txt = [string](Invoke-RestMethod $script:MAS_URL)
+  [IO.File]::WriteAllText($ps1, $txt, (New-Object Text.UTF8Encoding($false)))
+  Start-Process 'powershell.exe' -ArgumentList @(
+    '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$ps1`"", "/$Modo") `
+    -WindowStyle Hidden -PassThru
 }
 
 function Test-DefenderBloquea {

@@ -206,6 +206,21 @@ Start-InstalacionC2R $p2016 'ProPlus' 'es-es' '64' $null | Out-Null
 Comprobar 'a 64 bits se pide platform=x64' ($script:pedida -match 'platform=x64&') $script:pedida
 Remove-Item function:Start-Process, function:Invoke-Descarga
 
+Write-Host "`nACTIVACIÓN CON MAS" -ForegroundColor Cyan
+# El lanzador de massgrave trae el commit y la huella del MAS que toca bajar,
+# y Get-MAS los busca ahí. Esto vigila que sigan estando donde se buscan.
+$lanzador = @'
+$URLs = @(
+    'https://raw.githubusercontent.com/massgravel/Microsoft-Activation-Scripts/6cfd6f455ffb4983ce567231d800f08c44c39f00/MAS/All-In-One-Version-KL/MAS_AIO.cmd',
+)
+$releaseHash = 'FDB7D70AE8A9577C5C6B0B2947ED93E664AC4E2C7A58BBF3DB9ABE9D2F6B9F01'
+'@
+$datos = Get-DatosMAS $lanzador
+Comprobar 'saca el commit del lanzador' ($datos.Commit -eq '6cfd6f455ffb4983ce567231d800f08c44c39f00') $datos.Commit
+Comprobar 'saca la huella del lanzador' ($datos.Huella -eq 'FDB7D70AE8A9577C5C6B0B2947ED93E664AC4E2C7A58BBF3DB9ABE9D2F6B9F01') $datos.Huella
+$otraCosa = Get-DatosMAS '<html><body>esto no es el lanzador</body></html>'
+Comprobar 'con otra cosa no inventa commit ni huella' (-not $otraCosa.Commit -and -not $otraCosa.Huella)
+
 Remove-Item -LiteralPath $script:TRABAJO -Recurse -Force -ErrorAction SilentlyContinue
 Write-Host ""
 if ($fallos) { Write-Host "$fallos prueba(s) fallando" -ForegroundColor Red; exit 1 }
