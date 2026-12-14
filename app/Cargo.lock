@@ -3519,7 +3519,7 @@ dependencies = [
 
 [[package]]
 name = "officego"
-version = "3.0.2"
+version = "3.1.0"
 dependencies = [
  "arboard",
  "ed25519-dalek",
