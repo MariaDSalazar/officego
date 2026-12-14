@@ -275,4 +275,4 @@ Gracias a Microsoft por la [Office Deployment Tool](https://learn.microsoft.com/
 
 ## Aviso
 
-Proyecto independiente, sin relación con Microsoft ni respaldado por ella. Microsoft, Office y Windows son marcas de Microsoft Corporation. Activar productos sin licencia va contra los términos de Microsoft: OfficeGo se publica con fines educativos y para administrar equipos propios. Úsalo bajo tu responsabilidad. Licencia [MIT](LICENSE).
+Proyecto independiente, sin relación con Microsoft ni respaldado por ella. Microsoft, Office y Windows son marcas de Microsoft Corporation. Cada quien es libre de usarlo como quiera. Licencia [MIT](LICENSE).

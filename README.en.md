@@ -234,4 +234,4 @@ Thanks to Microsoft for the [Office Deployment Tool](https://learn.microsoft.com
 
 ## Notice
 
-An independent project, not affiliated with or endorsed by Microsoft. Microsoft, Office and Windows are trademarks of Microsoft Corporation. Activating products without a license is against Microsoft's terms: OfficeGo is published for educational purposes and for managing your own computers. Use it at your own risk. [MIT](LICENSE) License.
+An independent project, not affiliated with or endorsed by Microsoft. Microsoft, Office and Windows are trademarks of Microsoft Corporation. Everyone is free to use it as they wish. [MIT](LICENSE) License.
