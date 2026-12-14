@@ -42,6 +42,7 @@ pub enum Query {
     Machine,
     License,
     Configuration { selection: Selection },
+    Selection { xml: String },
 }
 
 /// Long jobs that report their progress line by line.
@@ -282,6 +283,7 @@ mod tests {
             action(Query::Machine),
             action(Query::License),
             action(Query::Configuration { selection: selection.clone() }),
+            action(Query::Selection { xml: String::new() }),
             action(Task::Install { selection: selection.clone() }),
             action(Task::Download { selection, folder: String::new() }),
             action(Task::Activate),
@@ -378,6 +380,10 @@ mod tests {
         };
         let xml: String = query(&Query::Configuration { selection: selection.clone() }).unwrap();
         assert!(xml.contains("VisioPro2021Volume"));
+        let read: Option<Selection> = query(&Query::Selection { xml }).unwrap();
+        assert_eq!(read.as_ref(), Some(&selection));
+        let unknown: Option<Selection> = query(&Query::Selection { xml: "<Configuration><Add /></Configuration>".into() }).unwrap();
+        assert!(unknown.is_none());
         let outcome = run(&Task::Download { selection: Selection { product: "2016".into(), ..selection }, folder: "x".into() }, |_| {}).unwrap();
         assert_eq!(outcome.reason, Some(TaskReason::OnlineOnly));
     }

@@ -34,6 +34,9 @@ const SPEED_MINIMUM: Duration = Duration::from_secs(8);
 const RELAUNCH_VARIABLE: &str = "OFFICEGO_EXE";
 const RELAUNCH_ELEVATED: &str = "Start-Process -FilePath $env:OFFICEGO_EXE -Verb RunAs";
 const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+const XML_FILE: &str = "configuration.xml";
+const XML_FILTER: &str = "XML";
+const XML_EXTENSION: &str = "xml";
 const DOWNLOAD_STEPS: [TaskStep; 2] = [TaskStep::DownloadSetup, TaskStep::DownloadOffice];
 const BITS: [(&str, &str); 2] = [("x64", "64"), ("x86", "32")];
 macro_rules! repository {
@@ -1264,6 +1267,43 @@ impl Controller {
         }
     }
 
+    pub async fn save_xml(self: &Rc<Self>) {
+        let text = self.state.borrow().xml.clone();
+        if text.is_empty() {
+            return;
+        }
+        let dialog = rfd::AsyncFileDialog::new().set_title(self.t("install:saveXmlTitle")).set_file_name(XML_FILE).add_filter(XML_FILTER, &[XML_EXTENSION]);
+        let Some(file) = dialog.save_file().await else { return };
+        match std::fs::write(file.path(), text) {
+            Ok(()) => self.say(&self.tv("install:xmlSaved", &[("path", file.path().display().to_string())]), "ok"),
+            Err(error) => self.say(&self.error_text(&AppError::from(error)), "warn"),
+        }
+    }
+
+    /// Loads the choices of a configuration.xml into Install, ready to review.
+    async fn open_xml(self: &Rc<Self>) {
+        let dialog = rfd::AsyncFileDialog::new().set_title(self.t("tools:openXmlTitle")).add_filter(XML_FILTER, &[XML_EXTENSION]);
+        let Some(file) = dialog.pick_file().await else { return };
+        let path = file.path().to_path_buf();
+        let result = off_thread(move || {
+            std::fs::read_to_string(path).map_err(AppError::from).and_then(|xml| engine::query::<Option<Selection>>(&Query::Selection { xml }))
+        })
+        .await;
+        match result {
+            Ok(Some(chosen)) => {
+                {
+                    let mut state = self.state.borrow_mut();
+                    let Some(catalog) = &state.catalog else { return };
+                    state.selection = selection::adjust(catalog, chosen);
+                }
+                self.go(Screen::Install.key());
+                self.set_install_step(InstallStep::Review);
+            }
+            Ok(None) => self.inform(self.t("tools:openXmlTitle"), self.t("tools:openXmlUnknown"), Tone::Warn).await,
+            Err(error) => self.inform(self.t("errors:title"), self.error_text(&error), Tone::Danger).await,
+        }
+    }
+
     pub fn copy_xml(self: &Rc<Self>) {
         let text = self.state.borrow().xml.clone();
         if text.is_empty() || !self.copy_text(text) {
@@ -1810,6 +1850,7 @@ impl Controller {
             "key" => self.spawn(async |this| this.apply_key().await),
             "offline" => self.spawn(async |this| this.download_offline().await),
             "configuration" => self.spawn(async |this| this.show_configuration().await),
+            "openXml" => self.spawn(async |this| this.open_xml().await),
             "workFolder" => self.open_work_folder(),
             "uninstall" => self.spawn(async |this| this.uninstall().await),
             _ => {}

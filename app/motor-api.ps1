@@ -177,6 +177,13 @@ try {
       Responder ([IO.File]::ReadAllText($ruta))
     }
 
+    'selection' {
+      $s = Read-ConfiguracionXml ([string]$d.xml)
+      if (-not $s) { Responder $null; break }
+      Responder @{ product = $s.Producto; edition = $s.Edicion; language = $s.Idioma; bits = $s.Bits
+                   apps = @($s.Apps); addOns = @($s.Complementos) }
+    }
+
     'install' {
       $no = Get-MotivoNoListo
       if ($no) { Fin $false @{ reason = $no }; break }

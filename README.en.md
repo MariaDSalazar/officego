@@ -44,7 +44,7 @@ OfficeGo checks your computer, tells you which Office version fits it and downlo
 | **Real progress** | Percentage, speed and time left, with the progress on the taskbar button too; stop the download and it picks up where it was |
 | **Activate** | The license status and your 25-character product key |
 | **Computer** | Windows, processor, memory, graphics and disks, with the recommendation on top and a report to copy |
-| **Tools** | Repair, make an offline installer, see the `configuration.xml`, open the work folder and uninstall carefully |
+| **Tools** | Repair, make an offline installer, see, save and open the `configuration.xml`, open the work folder and uninstall carefully |
 | **Look** | Light, dark or the Windows theme, in Spanish or English, with keyboard shortcuts |
 | **Notices** | A Windows notification when an install ends with OfficeGo in the background |
 | **Updates** | Shows what each new version brings and installs it on top with one button |
@@ -75,7 +75,7 @@ OfficeGo checks your computer, tells you which Office version fits it and downlo
 
 1. **Version:** the six versions as cards, with the one that suits your computer marked **For this computer**. The ones that do not run on your Windows are dimmed, and the download size shows at the bottom
 2. **Apps:** the edition, the Office language and the architecture, and only the apps you tick. Changing the edition adjusts them: with Standard, Access turns off because that edition does not include it. Visio and Project come as add-ons in the same order, with what they add
-3. **Review:** your choice in one sentence, how much is downloaded, a reminder to save what you have open in Word, Excel or PowerPoint, and the exact `configuration.xml` Microsoft will receive, with colors and a copy button. **Install now** or **Download only**
+3. **Review:** your choice in one sentence, how much is downloaded, a reminder to save what you have open in Word, Excel or PowerPoint, and the exact `configuration.xml` Microsoft will receive, with colors and buttons to copy it or save it to a file. **Install now** or **Download only**
 
 <table>
   <tr>
@@ -111,6 +111,7 @@ OfficeGo checks your computer, tells you which Office version fits it and downlo
 - **Repair the installation:** Microsoft's quick repair, with no download and without touching your documents or the license
 - **Create an offline installer:** downloads the version chosen in Install to a folder with `setup.exe`, its `configuration.xml` and `instalar.cmd`. Copy the folder to another computer, open it and it installs without internet
 - **See the configuration.xml** and **Open the work folder**, where Microsoft's installer and its logs stay
+- **Open a configuration.xml:** loads the choices from a file, one saved with OfficeGo or your own, ready to review in Install. If the file asks for no Office version OfficeGo knows, it tells you
 - **Uninstall:** removes Office but not your documents, and first asks you to type the word DELETE, so a stray click is not enough
 
 ## Help and Settings

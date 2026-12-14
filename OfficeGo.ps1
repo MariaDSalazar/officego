@@ -463,6 +463,24 @@ function New-ConfiguracionXml {
   $ruta
 }
 
+function Read-ConfiguracionXml([string]$Texto) {
+  $add = ([xml]$Texto).Configuration.Add
+  $pedidos = @($add.Product)
+  $d = Get-OfficeDescrito (@($pedidos | ForEach-Object { $_.ID }) -join ',') '16.0'
+  if (-not $d.Edicion) { return $null }
+  $id = ($script:PRODUCTOS | Where-Object { $_.Clave -eq $d.Producto }).Ediciones[$d.Edicion]
+  $principal = $pedidos | Where-Object { $_.ID -eq $id } | Select-Object -First 1
+  $fuera = @($principal.ExcludeApp | ForEach-Object { $_.ID })
+  $idioma = [string]@($principal.Language)[0].ID
+  [pscustomobject]@{
+    Producto = $d.Producto; Edicion = $d.Edicion
+    Idioma = if ($script:IDIOMAS.Contains($idioma)) { $idioma } else { @($script:IDIOMAS.Keys)[0] }
+    Bits = if ($add.OfficeClientEdition -eq '32') { '32' } else { '64' }
+    Apps = @($script:EDICIONES[$d.Edicion].Apps | Where-Object { $_ -notin $fuera })
+    Complementos = @($d.Complementos)
+  }
+}
+
 function New-XmlDesinstalar {
   param([bool]$SinVentanas = $false)
   $nivel = if ($SinVentanas) { 'None' } else { 'Full' }

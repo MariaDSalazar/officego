@@ -64,6 +64,14 @@ Comprobar 'Visio se añade como producto aparte'   ('VisioPro2021Volume'   -in $
 Comprobar 'Project se añade como producto aparte' ('ProjectPro2021Volume' -in $ids)
 Comprobar 'son tres productos en total' ($ids.Count -eq 3) "son $($ids.Count)"
 
+Write-Host "`nLEER UN CONFIGURATION.XML" -ForegroundColor Cyan
+$leido = Read-ConfiguracionXml ([IO.File]::ReadAllText((New-ConfiguracionXml $p2021 'Standard' 'en-us' '32' @('Word','Excel') @('VisioPro'))))
+Comprobar 'vuelven la versión y la edición' ($leido.Producto -eq '2021' -and $leido.Edicion -eq 'Standard') "$($leido.Producto) $($leido.Edicion)"
+Comprobar 'vuelven el idioma y los bits'   ($leido.Idioma -eq 'en-us' -and $leido.Bits -eq '32') "$($leido.Idioma) $($leido.Bits)"
+Comprobar 'vuelven solo las apps marcadas' ((@($leido.Apps) -join ',') -eq 'Word,Excel') (@($leido.Apps) -join ',')
+Comprobar 'vuelven los complementos'       ((@($leido.Complementos) -join ',') -eq 'VisioPro') (@($leido.Complementos) -join ',')
+Comprobar 'sin una versión conocida no inventa' ($null -eq (Read-ConfiguracionXml '<Configuration><Add><Product ID="VisioPro2021Volume" /></Add></Configuration>'))
+
 Write-Host "`nRECOMENDACIÓN" -ForegroundColor Cyan
 # ─── Office instalado, leído con el catálogo
 $d = Get-OfficeDescrito 'ProPlus2024Volume,VisioPro2024Volume' '16.0.17932.21056'

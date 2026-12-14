@@ -1,5 +1,5 @@
 import { Theme } from "theme.slint";
-import { IconSet, IconDisplay } from "@lucide";
+import { Icon, IconSet, IconDisplay } from "@lucide";
 import { ComboBox } from "std-widgets.slint";
 import { I18n } from "i18n.slint";
 import { App, Choice, ProductItem, Pick } from "state.slint";
@@ -373,6 +373,46 @@ component AppsStep inherits VerticalLayout {
     }
 }
 
+component XmlButton inherits Rectangle {
+    in property <Icon> icon;
+    in property <string> text;
+    callback clicked();
+
+    border-radius: Theme.radius-md;
+    border-width: Theme.border-hairline;
+    border-color: Theme.color-line;
+    background: Theme.color-panel;
+    opacity: App.xml.length > 0 ? 1 : 0.45;
+    accessible-role: button;
+    accessible-label: root.text;
+    accessible-action-default => { root.clicked(); }
+
+    TouchArea {
+        enabled: App.xml.length > 0;
+        clicked => { root.clicked(); }
+    }
+
+    HorizontalLayout {
+        padding-left: Theme.space-3;
+        padding-right: Theme.space-3;
+        padding-top: Theme.space-1;
+        padding-bottom: Theme.space-1;
+        spacing: Theme.space-1;
+
+        Glyph {
+            icon: root.icon;
+            size: Theme.text-md;
+            stroke: Theme.color-text;
+        }
+        Text {
+            text: root.text;
+            color: Theme.color-text;
+            font-size: Theme.text-sm;
+            vertical-alignment: center;
+        }
+    }
+}
+
 component XmlView inherits Rectangle {
     border-radius: Theme.radius-xl;
     border-width: Theme.border-hairline;
@@ -408,40 +448,15 @@ component XmlView inherits Rectangle {
                 overflow: elide;
                 vertical-alignment: center;
             }
-            Rectangle {
-                border-radius: Theme.radius-md;
-                border-width: Theme.border-hairline;
-                border-color: Theme.color-line;
-                background: Theme.color-panel;
-                opacity: App.xml.length > 0 ? 1 : 0.45;
-                accessible-role: button;
-                accessible-label: I18n.t("install:copy");
-                accessible-action-default => { App.copy-xml(); }
-
-                TouchArea {
-                    enabled: App.xml.length > 0;
-                    clicked => { App.copy-xml(); }
-                }
-
-                HorizontalLayout {
-                    padding-left: Theme.space-3;
-                    padding-right: Theme.space-3;
-                    padding-top: Theme.space-1;
-                    padding-bottom: Theme.space-1;
-                    spacing: Theme.space-1;
-
-                    Glyph {
-                        icon: App.xml-copied ? IconSet.Check : IconSet.Copy;
-                        size: Theme.text-md;
-                        stroke: Theme.color-text;
-                    }
-                    Text {
-                        text: I18n.t(App.xml-copied ? "install:copied" : "install:copy");
-                        color: Theme.color-text;
-                        font-size: Theme.text-sm;
-                        vertical-alignment: center;
-                    }
-                }
+            XmlButton {
+                icon: App.xml-copied ? IconSet.Check : IconSet.Copy;
+                text: I18n.t(App.xml-copied ? "install:copied" : "install:copy");
+                clicked => { App.copy-xml(); }
+            }
+            XmlButton {
+                icon: IconSet.Save;
+                text: I18n.t("install:saveXml");
+                clicked => { App.save-xml(); }
             }
         }
         Rectangle {

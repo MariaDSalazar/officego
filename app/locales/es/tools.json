@@ -24,5 +24,8 @@
   "uninstallWord": "BORRAR",
   "uninstallConfirm": "Esto quitará Office del equipo. Los documentos NO se borran.",
   "uninstallLabel": "Escriba {{word}} para confirmar",
-  "uninstallDone": "Office se quitó del equipo."
+  "uninstallDone": "Office se quitó del equipo.",
+  "openXmlTitle": "Abrir un configuration.xml",
+  "openXmlDescription": "Carga la elección de un archivo y la deja lista para revisar en Instalar",
+  "openXmlUnknown": "Este archivo no pide ninguna versión de Office que OfficeGo conozca."
 }

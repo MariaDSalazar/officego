@@ -119,6 +119,8 @@ fn wire_actions(ui: &AppWindow, controller: &Rc<Controller>) {
     let this = controller.clone();
     app.on_copy_xml(move || this.copy_xml());
     let this = controller.clone();
+    app.on_save_xml(move || this.spawn(async |this| this.save_xml().await));
+    let this = controller.clone();
     app.on_set_theme(move |theme| this.set_theme(&theme));
     let this = controller.clone();
     app.on_set_language(move |code| this.set_language(&code));

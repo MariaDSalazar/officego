@@ -39,6 +39,15 @@ export component Tools inherits VerticalLayout {
         clicked => { App.quick("configuration"); }
     }
     ActionRow {
+        label: "A";
+        tint: Theme.color-accent;
+        title: I18n.t("tools:openXmlTitle");
+        description: I18n.t("tools:openXmlDescription");
+        action: I18n.t("tools:open");
+        enabled: !App.busy;
+        clicked => { App.quick("openXml"); }
+    }
+    ActionRow {
         label: "L";
         tint: Theme.color-textMuted;
         title: I18n.t("tools:workFolderTitle");

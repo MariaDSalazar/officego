@@ -45,7 +45,7 @@ OfficeGo mira tu equipo, te dice qué versión de Office le cabe y la baja de lo
 | **Avance de verdad** | Porcentaje, velocidad y lo que falta, con el avance también en el botón de la barra de tareas; si detienes la descarga, sigue donde quedó |
 | **Activar** | El estado de la licencia y tu clave de producto de 25 caracteres |
 | **Equipo** | Windows, procesador, memoria, gráfica y discos, con la recomendación arriba y un informe para copiar |
-| **Herramientas** | Reparar, crear un instalador sin conexión, ver el `configuration.xml`, abrir la carpeta de trabajo y desinstalar con cuidado |
+| **Herramientas** | Reparar, crear un instalador sin conexión, ver, guardar y abrir el `configuration.xml`, abrir la carpeta de trabajo y desinstalar con cuidado |
 | **Aspecto** | Tema claro, oscuro o el de Windows, en español o inglés, con atajos de teclado |
 | **Avisos** | Un aviso de Windows cuando una instalación termina con OfficeGo en segundo plano |
 | **Actualizaciones** | Te enseña lo que trae cada versión nueva y se instala encima con un botón |
@@ -76,7 +76,7 @@ OfficeGo mira tu equipo, te dice qué versión de Office le cabe y la baja de lo
 
 1. **Versión:** las seis versiones en tarjetas, con la que le conviene a tu equipo marcada **Para este equipo**. Las que no corren en tu Windows quedan apagadas, y abajo se ve cuánto pesa la descarga
 2. **Aplicaciones:** la edición, el idioma de Office y la arquitectura, y solo las aplicaciones que marques. Al cambiar de edición se ajustan solas: con Standard se apaga Access, porque esa edición no lo trae. Visio y Project entran como complementos en el mismo pedido, con lo que suman
-3. **Revisar:** tu elección en una frase, cuánto se descarga, el aviso de guardar lo que tengas abierto en Word, Excel o PowerPoint, y el `configuration.xml` exacto que recibirá Microsoft, con colores y un botón para copiarlo. **Instalar ahora** o **Solo descargar**
+3. **Revisar:** tu elección en una frase, cuánto se descarga, el aviso de guardar lo que tengas abierto en Word, Excel o PowerPoint, y el `configuration.xml` exacto que recibirá Microsoft, con colores y botones para copiarlo o guardarlo en un archivo. **Instalar ahora** o **Solo descargar**
 
 <table>
   <tr>
@@ -112,6 +112,7 @@ OfficeGo mira tu equipo, te dice qué versión de Office le cabe y la baja de lo
 - **Reparar la instalación:** la reparación rápida de Microsoft, sin descargar nada y sin tocar tus documentos ni la licencia
 - **Crear instalador sin conexión:** baja la versión elegida en Instalar a una carpeta con `setup.exe`, su `configuration.xml` e `instalar.cmd`. Copias la carpeta a otro equipo, la abres y se instala sin internet
 - **Ver el configuration.xml** y **Abrir la carpeta de trabajo**, donde quedan el instalador de Microsoft y sus registros
+- **Abrir un configuration.xml:** carga la elección de un archivo, uno guardado con OfficeGo o uno tuyo, y la deja lista para revisar en Instalar. Si el archivo no pide una versión que OfficeGo conozca, te lo dice
 - **Desinstalar:** quita Office pero no tus documentos, y antes te pide escribir la palabra BORRAR, para que un clic sin querer no baste
 
 ## Ayuda y Ajustes

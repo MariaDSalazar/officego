@@ -1,1 +1,3 @@
-- Se arregló la activación con MAS: massgrave cambió el enlace y ya no entregaba el archivo que OfficeGo ejecutaba, así que la activación fallaba. Ahora OfficeGo lee el lanzador oficial, descarga MAS comprobando su huella SHA-256 por los tres espejos que publica massgrave y lo ejecuta en segundo plano como antes, en la versión de escritorio, la de PowerShell y la de la app.
+- Se añadió Guardar junto a Copiar en el paso Revisar de Instalar, para llevarse el `configuration.xml` a un archivo.
+- Se añadió Abrir un configuration.xml en Herramientas: carga la elección de un archivo, guardado con OfficeGo o propio, y la deja lista para revisar en Instalar.
+- Se cambió la ventana de actualización para mostrar las novedades directamente de las notas de cada versión en GitHub.

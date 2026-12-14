@@ -24,5 +24,8 @@
   "uninstallWord": "DELETE",
   "uninstallConfirm": "This will remove Office from this computer. Documents are NOT deleted.",
   "uninstallLabel": "Type {{word}} to confirm",
-  "uninstallDone": "Office was removed from this computer."
+  "uninstallDone": "Office was removed from this computer.",
+  "openXmlTitle": "Open a configuration.xml",
+  "openXmlDescription": "Loads the choices from a file, ready to review in Install",
+  "openXmlUnknown": "This file does not ask for any Office version OfficeGo knows."
 }
