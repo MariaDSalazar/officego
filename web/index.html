@@ -44,7 +44,7 @@
     <p class="lead" data-rise style="--i:2">Mira tu equipo, te dice qué versión le cabe y la baja de los servidores de Microsoft con solo lo que marques.</p>
     <div class="hero-action" data-rise style="--i:3">
       <a class="button" data-download data-download-label href="https://github.com/MariaDSalazar/officego/releases/latest/download/OfficeGo-setup.exe">Descargar para Windows</a>
-      <p class="small">Gratis y de código abierto. Versión <span data-release>3.0.0</span>, <span data-size="OfficeGo-setup.exe">5,4 MB</span>. <a class="link-plain" href="#video">Ver el video</a></p>
+      <p class="small">Gratis y de código abierto. Versión <span data-release>3.1.0</span>, <span data-size="OfficeGo-setup.exe">5,5 MB</span>. <a class="link-plain" href="#video">Ver el video</a></p>
     </div>
   </div>
 
@@ -83,7 +83,7 @@
       </div>
       <div class="statement" data-shot="revisar">
         <p class="statement-main">Revisas lo que vas a pedir.</p>
-        <p>Antes de instalar ves tu elección en una frase y el configuration.xml exacto que recibirá Microsoft.</p>
+        <p>Antes de instalar ves tu elección en una frase y el configuration.xml exacto que recibirá Microsoft, que puedes copiar o guardar en un archivo.</p>
         <img class="only-phone" data-tilt-in src="img/revisar.png" alt="Paso de revisar de OfficeGo con el configuration.xml" width="1018" height="702" loading="lazy">
       </div>
       <div class="statement" data-shot="descargando">
@@ -273,10 +273,10 @@ Recomendado    Office 2024: El equipo cumple los
   <div class="get-grid">
     <div class="get-mine" data-reveal style="--i:1">
       <p class="lead" id="get-os">OfficeGo es para Windows 10 y 11.</p>
-      <p id="get-hint">El instalador se pone en tu equipo y se actualiza solo. El portátil es la misma app en un archivo, sin instalar: para llevarla en un USB. Versión <span data-release>3.0.0</span>, publicada el <span data-release-date>13 de diciembre de 2026</span>. <a class="link-plain" href="https://github.com/MariaDSalazar/officego/releases/latest">Qué trae</a></p>
+      <p id="get-hint">El instalador se pone en tu equipo y se actualiza solo. El portátil es la misma app en un archivo, sin instalar: para llevarla en un USB. Versión <span data-release>3.1.0</span>, publicada el <span data-release-date>13 de diciembre de 2026</span>. <a class="link-plain" href="https://github.com/MariaDSalazar/officego/releases/latest">Qué trae</a></p>
       <div class="get-buttons">
-        <a class="button" href="https://github.com/MariaDSalazar/officego/releases/latest/download/OfficeGo-setup.exe">Instalador, <span data-size="OfficeGo-setup.exe">5,4 MB</span></a>
-        <a class="button button-quiet" href="https://github.com/MariaDSalazar/officego/releases/latest/download/OfficeGo-portable.exe">Portátil, <span data-size="OfficeGo-portable.exe">14,7 MB</span></a>
+        <a class="button" href="https://github.com/MariaDSalazar/officego/releases/latest/download/OfficeGo-setup.exe">Instalador, <span data-size="OfficeGo-setup.exe">5,5 MB</span></a>
+        <a class="button button-quiet" href="https://github.com/MariaDSalazar/officego/releases/latest/download/OfficeGo-portable.exe">Portátil, <span data-size="OfficeGo-portable.exe">14,8 MB</span></a>
         <button type="button" class="button button-quiet" id="send-link" hidden>Mándate el enlace</button>
       </div>
     </div>
@@ -320,6 +320,7 @@ Recomendado    Office 2024: El equipo cumple los
       <li data-reveal style="--i:7"><b>2.5</b><span>La descarga con su avance real, y tema claro y oscuro.</span></li>
       <li data-reveal style="--i:8"><b>2.6</b><span>Inicio nuevo, Ajustes, atajos de teclado y la actualización desde la misma app.</span></li>
       <li data-reveal style="--i:9"><b>3.0</b><span>La app, rehecha en Slint y Rust: un solo proceso, unos 10 MB de memoria y sin WebView2.</span></li>
+      <li data-reveal style="--i:10"><b>3.1</b><span>Guardar y abrir el configuration.xml, y actualizaciones firmadas.</span></li>
     </ol>
   </div>
   <div class="story-panel" data-reveal style="--i:2">
@@ -337,9 +338,10 @@ Recomendado    Office 2024: El equipo cumple los
   <div class="faq-band" data-reveal><p class="faq-q">¿Qué versión de OfficeGo bajo?</p><p>La app si tu Windows está al día: es la más cómoda y se actualiza sola. La versión PowerShell si el equipo es viejo, si no puedes instalar programas o si vas a preparar varios equipos sin ventanas. Las dos instalan exactamente lo mismo.</p></div>
   <div class="faq-band" data-reveal><p class="faq-q">¿Por qué Windows dice «Windows protegió su PC»?</p><p>Sale con cualquier programa descargado que no esté firmado, y firmarlo cuesta cientos de dólares al año. Pulsa Más información y luego Ejecutar de todas formas, o usa el comando de PowerShell.</p></div>
   <div class="faq-band" data-reveal><p class="faq-q">¿Puedo instalar en un equipo sin internet?</p><p>Sí. En un equipo con conexión, Herramientas, Crear instalador sin conexión baja la versión elegida a una carpeta. La copias entera al otro equipo y abres instalar.cmd. Office 2016 y 2013 solo se instalan en línea.</p></div>
+  <div class="faq-band" data-reveal><p class="faq-q">¿Puedo usar mi propio configuration.xml?</p><p>Sí. En Revisar lo guardas en un archivo, y en Herramientas, Abrir un configuration.xml carga uno, guardado con OfficeGo o tuyo, y lo deja listo para revisar en Instalar. Sirve para preparar varios equipos igual.</p></div>
   <div class="faq-band" data-reveal><p class="faq-q">¿Y si ya tengo Office?</p><p>Lo más limpio es quitarlo con Desinstalar antes de poner otra versión: mezclar versiones de Office suele dar problemas. Si solo quieres arreglarlo, usa Reparar.</p></div>
   <div class="faq-band" data-reveal><p class="faq-q">¿Puedo detener la descarga?</p><p>Sí. Lo descargado queda guardado y al reanudar sigue donde quedó. El servicio de Office de Windows puede terminar por su cuenta el archivo que tenía a medias.</p></div>
-  <div class="faq-band" data-reveal><p class="faq-q">¿Cómo se actualiza?</p><p>Cuando sale una versión nueva, la app instalada abre una ventana con lo que trae. Con «Actualizar ahora» la baja, se cierra, se instala encima sin desinstalar nada y se vuelve a abrir. Si prefieres, en Ajustes eliges buscar solo a mano. La versión PowerShell baja siempre la última cuando usas el comando.</p></div>
+  <div class="faq-band" data-reveal><p class="faq-q">¿Cómo se actualiza?</p><p>Cuando sale una versión nueva, la app instalada abre una ventana con lo que trae. Con «Actualizar ahora» la baja, comprueba que venga firmada por OfficeGo, se cierra, se instala encima sin desinstalar nada y se vuelve a abrir. Si prefieres, en Ajustes eliges buscar solo a mano. La versión PowerShell baja siempre la última cuando usas el comando.</p></div>
   <div class="faq-band" data-reveal><p class="faq-q">¿Qué cambió en la 3.0?</p><p>La app se rehízo en Slint y Rust: sale en menos de un segundo, usa unos 10 MB de memoria en un solo proceso y ya no necesita WebView2. Además muestra el avance en la barra de tareas y te avisa al terminar si está en segundo plano. Si vienes de la 2.6, se instala encima; solo el tema y el idioma vuelven a los de Windows.</p></div>
   <div class="faq-band" data-reveal><p class="faq-q">¿Funciona en Windows 7 u 8?</p><p>No. OfficeGo necesita Windows 10 u 11, aunque Office 2016 y 2013 admitan sistemas más viejos.</p></div>
   <div class="faq-band" data-reveal><p class="faq-q">¿Manda datos a alguna parte?</p><p>No. No hay cuentas ni estadísticas de uso. Lo único que sale de tu equipo, aparte de las descargas de Microsoft, es la consulta a GitHub para saber si hay versión nueva. Trabaja en %TEMP%\OfficeGo, donde quedan el instalador de Microsoft y sus registros.</p></div>
@@ -353,7 +355,7 @@ Recomendado    Office 2024: El equipo cumple los
     <p class="lead" data-reveal style="--i:1">OfficeGo es gratis y de código abierto. Office se activa con tu propia licencia: la pantalla Activar acepta tu clave de producto.</p>
     <div class="final-action" data-reveal style="--i:2">
       <a class="button" data-download data-download-label href="https://github.com/MariaDSalazar/officego/releases/latest/download/OfficeGo-setup.exe">Descargar para Windows</a>
-      <p class="small">Versión <span data-release>3.0.0</span>, <span data-size="OfficeGo-setup.exe">5,4 MB</span>, para Windows 10 y 11.</p>
+      <p class="small">Versión <span data-release>3.1.0</span>, <span data-size="OfficeGo-setup.exe">5,5 MB</span>, para Windows 10 y 11.</p>
     </div>
   </div>
   <div class="final-ring" data-reveal style="--i:1" aria-hidden="true">
