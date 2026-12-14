@@ -4,9 +4,9 @@ use crate::{
     engine::{self, Query, Task, TaskEvent, TaskOutcome, TaskReason, TaskStep},
     errors::{AppError, Result},
     i18n::{BASE_LANGUAGE, Texts, Unit},
-    model::{Catalog, License, MachineReport, Product, Route, Selection, WarningLevel},
+    model::{Catalog, License, MachineReport, Product, Route, Selection, WarningCode, WarningLevel},
     selection::{self, DEFAULT_APPS},
-    settings::{Settings, THEMES},
+    settings::{Placement, Settings, THEMES},
     system::{self, PERCENT, Taskbar},
     updates::{self, Release},
     xml,
@@ -35,6 +35,7 @@ const RELAUNCH_VARIABLE: &str = "OFFICEGO_EXE";
 const RELAUNCH_ELEVATED: &str = "Start-Process -FilePath $env:OFFICEGO_EXE -Verb RunAs";
 const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 const XML_FILE: &str = "configuration.xml";
+const DETAIL_SEPARATOR: &str = " · ";
 const XML_FILTER: &str = "XML";
 const XML_EXTENSION: &str = "xml";
 const DOWNLOAD_STEPS: [TaskStep; 2] = [TaskStep::DownloadSetup, TaskStep::DownloadOffice];
@@ -357,6 +358,7 @@ fn product_item(product: &Product, build: &str, recommended: bool) -> ProductIte
         classic: product.route == Route::C2r,
         fits: selection::fits_machine(product, build),
         recommended,
+        weight_gb: product.weight_gb as f32,
     }
 }
 
@@ -613,6 +615,20 @@ impl Controller {
         self.push_view();
     }
 
+    pub fn window_placement(&self) -> Option<Placement> {
+        self.state.borrow().settings.window
+    }
+
+    /// Keeps the last unmaximized place and size when the window closes maximized.
+    pub fn remember_window(self: &Rc<Self>, now: Placement) {
+        self.update_settings(|settings| {
+            settings.window = Some(match settings.window {
+                Some(before) if now.maximized => Placement { maximized: true, ..before },
+                _ => now,
+            })
+        });
+    }
+
     pub fn set_check_on_start(self: &Rc<Self>, on: bool) {
         self.update_settings(|settings| settings.check_updates_on_start = on);
         self.with_ui(|ui| ui.global::<App>().set_check_on_start(on));
@@ -830,7 +846,7 @@ impl Controller {
         if !report.recommendation.supported {
             notices.push(Notice { tone: "error".into(), key: "recommendation:unsupported".into(), args: args(&[]) });
         }
-        for warning in &report.recommendation.warnings {
+        for warning in report.recommendation.warnings.iter().filter(|warning| warning.code != WarningCode::DefenderOn) {
             let values = &warning.values;
             let tone = match warning.level {
                 WarningLevel::Info => "info",
@@ -950,7 +966,7 @@ impl Controller {
         let office = state.report.as_ref().is_some_and(|report| report.office.is_some());
         let (key, name) = match &state.license {
             LicenseState::Checking => ("checking", String::new()),
-            LicenseState::Read(Some(license)) => (if license.activated { "activated" } else { "notActivated" }, license.name.clone()),
+            LicenseState::Read(Some(license)) => (if license.activated { "activated" } else { "notActivated" }, self.license_detail(license)),
             LicenseState::Read(None) if office => ("unreadable", String::new()),
             LicenseState::Read(None) => ("noOffice", String::new()),
         };
@@ -960,6 +976,14 @@ impl Controller {
             app.set_license_state(key.into());
             app.set_license_name(name.into());
         });
+    }
+
+    /// The license in words: its channel and the end of its key, or Office's own name otherwise.
+    fn license_detail(&self, license: &License) -> String {
+        let kind = (!license.kind.is_empty()).then(|| self.t(&format!("activate:kinds.{}", license.kind)));
+        let ending = (!license.last_five.is_empty()).then(|| self.tv("activate:keyEnding", &[("last", license.last_five.clone())]));
+        let parts: Vec<String> = kind.into_iter().chain(ending).collect();
+        if parts.is_empty() { license.name.clone() } else { parts.join(DETAIL_SEPARATOR) }
     }
 
     fn install_note(&self) -> String {

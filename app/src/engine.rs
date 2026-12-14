@@ -305,8 +305,9 @@ mod tests {
 
     #[test]
     fn reads_answers_and_failures() {
-        let noise = "Advertencia\n{\"data\":{\"activated\":true,\"name\":\"Office\"}}\n";
-        assert_eq!(parse_answer::<Option<License>>(noise).unwrap().unwrap(), Some(License { activated: true, name: "Office".into() }));
+        let noise = "Advertencia\n{\"data\":{\"activated\":true,\"name\":\"Office\",\"kind\":\"kms\",\"lastFive\":\"6F7TH\"}}\n";
+        let license = License { activated: true, name: "Office".into(), kind: "kms".into(), last_five: "6F7TH".into() };
+        assert_eq!(parse_answer::<Option<License>>(noise).unwrap().unwrap(), Some(license));
         assert_eq!(parse_answer::<Option<License>>("{\"data\":null}").unwrap().unwrap(), None);
         let failure = "{\"error\":\"Acción desconocida\",\"event\":\"failed\"}";
         assert_eq!(parse_answer::<Option<License>>(failure).unwrap(), Err(AppError::Engine("Acción desconocida".into())));

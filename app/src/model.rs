@@ -200,6 +200,11 @@ pub struct WarningValues {
 pub struct License {
     pub activated: bool,
     pub name: String,
+    /// The license channel the engine read: `kms`, `mak`, `retail`, `subscription` or empty.
+    #[serde(default)]
+    pub kind: String,
+    #[serde(default, rename = "lastFive")]
+    pub last_five: String,
 }
 
 /// What to install: catalog keys, an Office language code and the apps and add-ons to include.

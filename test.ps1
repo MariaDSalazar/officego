@@ -72,6 +72,15 @@ Comprobar 'vuelven solo las apps marcadas' ((@($leido.Apps) -join ',') -eq 'Word
 Comprobar 'vuelven los complementos'       ((@($leido.Complementos) -join ',') -eq 'VisioPro') (@($leido.Complementos) -join ',')
 Comprobar 'sin una versión conocida no inventa' ($null -eq (Read-ConfiguracionXml '<Configuration><Add><Product ID="VisioPro2021Volume" /></Add></Configuration>'))
 
+Write-Host "`nESTADO DE LA LICENCIA" -ForegroundColor Cyan
+$kms = Read-EstadoLicencia @('LICENSE NAME: Office 21, Office21ProPlus2021VL_KMS_Client_AE edition', 'LICENSE DESCRIPTION: Office 21, VOLUME_KMSCLIENT channel', 'LICENSE STATUS:  ---LICENSED---', 'Last 5 characters of installed product key: 6F7TH')
+Comprobar 'lee que está activado'       ($kms.Activado -eq $true)
+Comprobar 'lee el tipo de licencia'     ($kms.Tipo -eq 'kms') $kms.Tipo
+Comprobar 'lee el final de la clave'    ($kms.UltimosCinco -eq '6F7TH') $kms.UltimosCinco
+Comprobar 'distingue tienda, MAK y 365' ((Get-TipoLicencia 'Office 16, RETAIL channel') -eq 'retail' -and (Get-TipoLicencia 'Office 16, VOLUME_MAK channel') -eq 'mak' -and (Get-TipoLicencia 'Office 16, TIMEBASED_SUB channel') -eq 'subscription')
+$sinNada = Read-EstadoLicencia @('---Processing--------------------------', '---Exiting-----------------------------')
+Comprobar 'sin datos no inventa nada'   (-not $sinNada.Activado -and -not $sinNada.Tipo -and -not $sinNada.UltimosCinco)
+
 Write-Host "`nRECOMENDACIÓN" -ForegroundColor Cyan
 # ─── Office instalado, leído con el catálogo
 $d = Get-OfficeDescrito 'ProPlus2024Volume,VisioPro2024Volume' '16.0.17932.21056'

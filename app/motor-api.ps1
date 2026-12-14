@@ -101,7 +101,7 @@ function Get-MotivoNoListo {
 function Get-Licencia {
   $lic = Get-EstadoLicencia
   if (-not $lic) { return $null }
-  @{ activated = [bool]$lic.Activado; name = [string]$lic.Nombre }
+  @{ activated = [bool]$lic.Activado; name = [string]$lic.Nombre; kind = [string]$lic.Tipo; lastFive = [string]$lic.UltimosCinco }
 }
 
 try {

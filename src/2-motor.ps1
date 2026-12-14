@@ -152,12 +152,26 @@ function Get-RutaOspp {
 function Get-EstadoLicencia {
   $ospp = Get-RutaOspp
   if (-not $ospp) { return $null }
-  $salida = & cscript //nologo $ospp /dstatus 2>$null
+  Read-EstadoLicencia @(& cscript //nologo $ospp /dstatus 2>$null)
+}
+
+function Get-TipoLicencia([string]$Descripcion) {
+  if ($Descripcion -match 'KMSCLIENT') { return 'kms' }
+  if ($Descripcion -match 'MAK') { return 'mak' }
+  if ($Descripcion -match 'SUB') { return 'subscription' }
+  if ($Descripcion -match 'RETAIL|OEM') { return 'retail' }
+  ''
+}
+
+function Read-EstadoLicencia([string[]]$Salida) {
+  $texto = $Salida -join "`n"
   [pscustomobject]@{
-    Activado = [bool]($salida -match '---LICENSED---')
-    Nombre   = ($salida | Select-String 'LICENSE NAME' | Select-Object -First 1) -replace '.*:\s*', ''
-    Dias     = ([regex]::Match(($salida -join "`n"), 'REMAINING GRACE:\s*(\d+)').Groups[1].Value)
-    Cruda    = $salida
+    Activado     = [bool]($Salida -match '---LICENSED---')
+    Nombre       = ($Salida | Select-String 'LICENSE NAME' | Select-Object -First 1) -replace '.*:\s*', ''
+    Dias         = [regex]::Match($texto, 'REMAINING GRACE:\s*(\d+)').Groups[1].Value
+    Tipo         = Get-TipoLicencia ([regex]::Match($texto, 'LICENSE DESCRIPTION:\s*(.+)').Groups[1].Value)
+    UltimosCinco = [regex]::Match($texto, 'Last 5 characters of installed product key:\s*(\w{5})').Groups[1].Value
+    Cruda        = $Salida
   }
 }
 

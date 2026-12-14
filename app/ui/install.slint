@@ -156,6 +156,12 @@ component VersionTile inherits Rectangle {
             font-size: Theme.text-sm;
             wrap: word-wrap;
         }
+        Text {
+            text: I18n.gigabytes(root.product.weight-gb) + (root.product.fits ? " · " + I18n.t("catalog:requirements." + root.product.key) : "");
+            color: Theme.color-textFaint;
+            font-size: Theme.text-sm;
+            wrap: word-wrap;
+        }
         if !root.product.fits || root.product.recommended: HorizontalLayout {
             padding-top: Theme.space-2;
             alignment: start;

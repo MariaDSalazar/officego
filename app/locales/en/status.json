@@ -3,5 +3,6 @@
   "noAdmin": "No administrator permissions",
   "free": "{{free}} free",
   "ram": "{{ram}} of RAM",
-  "seeMachine": "See your computer"
+  "seeMachine": "See your computer",
+  "askAdmin": "Ask for permissions"
 }

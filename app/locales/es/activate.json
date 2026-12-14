@@ -12,25 +12,33 @@
     "activated": "Licencia válida.",
     "notActivated": "Sin licencia válida.",
     "unreadable": "Office está instalado, pero no respondió por su licencia.",
-    "noOffice": "Instálelo desde la pantalla Instalar."
+    "noOffice": "Instálalo desde la pantalla Instalar."
   },
   "check": "Comprobar",
   "how": "Cómo activar",
   "keyTitle": "Clave de producto",
-  "keyDescription": "Si tiene una clave de 25 caracteres, es lo correcto y lo legal",
+  "keyDescription": "Si tienes una clave de 25 caracteres, es lo correcto y lo legal",
   "use": "Usar",
   "masTitle": "MAS (massgrave.dev)",
   "masDescription": "Herramienta externa que OfficeGo ejecuta sin abrir su menú",
   "defender": "Defender está encendido. Marca toda herramienta de activación, por diseño, y puede interrumpir a MAS a mitad de camino.",
   "legal": "Activar productos sin licencia va contra los términos de Microsoft. Esta opción se ofrece a título informativo.",
-  "keyMessage": "La clave viene en la tarjeta o el correo de la compra. Puede escribirla con guiones o sin ellos.",
+  "keyMessage": "La clave viene en la tarjeta o el correo de la compra. Puedes escribirla con guiones o sin ellos.",
   "keyLabel": "Clave de producto",
   "keyApply": "Aplicar la clave",
   "keyDone": "La clave se aplicó y Office quedó activado.",
-  "keyDonePending": "La clave se aplicó. Office terminará de activarse al conectarse con Microsoft; puede comprobarlo en un momento.",
+  "keyDonePending": "La clave se aplicó. Office terminará de activarse al conectarse con Microsoft; puedes comprobarlo en un momento.",
   "masConfirmTitle": "Antes de activar",
   "masConfirm": "MAS es una herramienta externa (massgrave.dev) que OfficeGo ejecutará en segundo plano, sin abrir su menú.\n\nWindows Defender la detecta siempre, por diseño, aunque no sea dañina. Si la protección en tiempo real está encendida puede interrumpirla a mitad de camino.\n\nActivar productos sin licencia va contra los términos de Microsoft.",
   "doneTitle": "Office activado",
   "done": "Office quedó activado.",
-  "defenderUnknown": "No se pudo saber si Defender u otro antivirus están encendidos. Si lo están, pueden interrumpir a MAS a mitad de camino."
+  "defenderUnknown": "No se pudo saber si Defender u otro antivirus están encendidos. Si lo están, pueden interrumpir a MAS a mitad de camino.",
+  "kinds": {
+    "kms": "Licencia por volumen (KMS)",
+    "mak": "Licencia por volumen (MAK)",
+    "retail": "Licencia de tienda",
+    "subscription": "Microsoft 365, por suscripción"
+  },
+  "keyEnding": "clave terminada en {{last}}",
+  "whereKey": "¿Dónde está tu clave? En la caja o la tarjeta de Office, en el correo de la compra o en account.microsoft.com, en Servicios y suscripciones."
 }

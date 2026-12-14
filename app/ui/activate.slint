@@ -2,7 +2,7 @@ import { Theme } from "theme.slint";
 import { IconSet } from "@lucide";
 import { I18n } from "i18n.slint";
 import { App } from "state.slint";
-import { ActionRow, SectionTitle } from "widgets.slint";
+import { ActionRow, NoticeBox, SectionTitle } from "widgets.slint";
 
 export component Activate inherits VerticalLayout {
     property <bool> activated: App.license-state == "activated";
@@ -35,5 +35,9 @@ export component Activate inherits VerticalLayout {
         action: I18n.t("activate:use");
         enabled: !App.busy;
         clicked => { App.quick("key"); }
+    }
+    NoticeBox {
+        tone: "info";
+        text: I18n.t("activate:whereKey");
     }
 }

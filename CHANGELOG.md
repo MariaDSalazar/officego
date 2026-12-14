@@ -1,4 +1,8 @@
-- Se añadió Guardar junto a Copiar en el paso Revisar de Instalar, para llevarse el `configuration.xml` a un archivo.
-- Se añadió Abrir un configuration.xml en Herramientas: carga la elección de un archivo, guardado con OfficeGo o propio, y la deja lista para revisar en Instalar.
-- Se cambió la ventana de actualización para mostrar las novedades directamente de las notas de cada versión en GitHub.
-- Se añadió la firma de las actualizaciones: la app solo ofrece e instala una versión nueva si su instalador viene firmado con la clave de OfficeGo.
+- Se cambió el instalador: bienvenida y final con el logo de OfficeGo, y se arreglaron las letras con tilde que salían como símbolos.
+- Se cambió el trato de la app a «tú», como en la página y el README.
+- Se añadió en Activar el tipo de licencia, los últimos 5 caracteres de la clave y dónde encontrar la clave.
+- Se añadió en cada versión de Instalar cuánto pesa y qué Windows pide.
+- Se añadió el botón Pedir permisos en la barra lateral cuando OfficeGo se abre sin ellos.
+- Se cambió el selector de tema por un botón con ícono junto a los botones de la ventana.
+- Se quitó de Inicio el aviso de Defender, que hablaba de herramientas de activación que la app no tiene.
+- Se añadió que la ventana recuerde su tamaño y su posición al volver a abrirla.

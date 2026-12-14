@@ -32,5 +32,13 @@
   "masConfirm": "MAS is an external tool (massgrave.dev) that OfficeGo will run in the background, without opening its menu.\n\nWindows Defender always detects it, by design, even though it is not harmful. If real-time protection is on, it may stop it halfway.\n\nActivating products without a license breaks Microsoft's terms.",
   "doneTitle": "Office activated",
   "done": "Office is activated.",
-  "defenderUnknown": "Could not tell whether Defender or another antivirus is on. If one is, it may stop MAS halfway."
+  "defenderUnknown": "Could not tell whether Defender or another antivirus is on. If one is, it may stop MAS halfway.",
+  "kinds": {
+    "kms": "Volume license (KMS)",
+    "mak": "Volume license (MAK)",
+    "retail": "Retail license",
+    "subscription": "Microsoft 365 subscription"
+  },
+  "keyEnding": "key ending in {{last}}",
+  "whereKey": "Where is your key? On the Office box or card, in the purchase email, or at account.microsoft.com under Services & subscriptions."
 }

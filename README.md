@@ -43,10 +43,10 @@ OfficeGo mira tu equipo, te dice qué versión de Office le cabe y la baja de lo
 | **Instalar** | Tres pasos: la versión, las aplicaciones y revisar el `configuration.xml` exacto antes de pedirle nada a Microsoft |
 | **Seis versiones** | Microsoft 365, 2024, 2021, 2019, 2016 y 2013, con sus ediciones, en siete idiomas, de 64 o 32 bits, y Visio y Project como complementos |
 | **Avance de verdad** | Porcentaje, velocidad y lo que falta, con el avance también en el botón de la barra de tareas; si detienes la descarga, sigue donde quedó |
-| **Activar** | El estado de la licencia y tu clave de producto de 25 caracteres |
+| **Activar** | El estado de la licencia en palabras, con su tipo y el final de la clave, y tu clave de producto de 25 caracteres |
 | **Equipo** | Windows, procesador, memoria, gráfica y discos, con la recomendación arriba y un informe para copiar |
 | **Herramientas** | Reparar, crear un instalador sin conexión, ver, guardar y abrir el `configuration.xml`, abrir la carpeta de trabajo y desinstalar con cuidado |
-| **Aspecto** | Tema claro, oscuro o el de Windows, en español o inglés, con atajos de teclado |
+| **Aspecto** | Tema claro, oscuro o el de Windows, en español o inglés, con atajos de teclado; la ventana se abre donde y del tamaño en que la dejaste |
 | **Avisos** | Un aviso de Windows cuando una instalación termina con OfficeGo en segundo plano |
 | **Actualizaciones** | Te enseña lo que trae cada versión nueva y se instala encima con un botón |
 | **Versión PowerShell** | La misma recomendación en una ventana de Windows Forms, sin instalar nada, y un modo sin ventanas para aulas |
@@ -54,6 +54,9 @@ OfficeGo mira tu equipo, te dice qué versión de Office le cabe y la baja de lo
 ## Instalar y actualizar
 
 - Descarga [`OfficeGo-setup.exe`](https://github.com/MariaDSalazar/officego/releases/latest/download/OfficeGo-setup.exe) y ábrelo. Se instala para tu usuario en `%LOCALAPPDATA%\OfficeGo`, sin pedir permisos, con un acceso en el menú Inicio (el del escritorio es opcional)
+
+<p align="center"><img src="capturas/escritorio/instalador.png" width="480" alt="La bienvenida del instalador de OfficeGo, con su logo en índigo"></p>
+
 - El instalador no está firmado, así que Windows avisa la primera vez: **Más información** → **Ejecutar de todas formas**
 - Instalar Office sí necesita permisos de administrador: si abriste OfficeGo sin ellos, te ofrece **Reiniciar con permisos**
 - Al abrir, OfficeGo pregunta a GitHub si hay versión nueva. Si la hay, sale una ventana con lo que trae: **Actualizar ahora** la baja, comprueba su SHA-256 y la firma de OfficeGo, se cierra, se instala encima y se vuelve a abrir; **Más tarde** deja de preguntar por esa versión
@@ -67,14 +70,14 @@ OfficeGo mira tu equipo, te dice qué versión de Office le cabe y la baja de lo
 - **Su Office:** las aplicaciones que tienes, con su versión, sus bits y su idioma, y si está activado
 - **Lo que le cabe a su equipo:** la versión que te conviene según los requisitos que publica Microsoft, con **Instalar** para ir directo a ella y **Ver todas**
 - Accesos a **Reparar Office**, **Poner su clave** e **Instalador sin conexión**
-- Avisos cuando algo importa: poco espacio, un Windows de 32 bits, una gráfica antigua, la falta de permisos o Defender encendido
-- En la barra lateral, el resumen del equipo (Windows, memoria, espacio libre y permisos) y la versión nueva cuando la hay
+- Avisos cuando algo importa: poco espacio, un Windows de 32 bits, una gráfica antigua o la falta de permisos
+- En la barra lateral, el resumen del equipo (Windows, memoria, espacio libre y permisos), con **Pedir permisos** si OfficeGo se abrió sin ellos, y la versión nueva cuando la hay
 
 ## Instalar
 
 <p align="center"><img src="capturas/escritorio/version.png" width="860" alt="Paso 1, Versión: las seis versiones de Office en tarjetas, con Office 2024 marcada para este equipo"></p>
 
-1. **Versión:** las seis versiones en tarjetas, con la que le conviene a tu equipo marcada **Para este equipo**. Las que no corren en tu Windows quedan apagadas, y abajo se ve cuánto pesa la descarga
+1. **Versión:** las seis versiones en tarjetas, con la que le conviene a tu equipo marcada **Para este equipo**. Cada tarjeta dice cuánto pesa y qué Windows pide, y las que no corren en tu Windows quedan apagadas
 2. **Aplicaciones:** la edición, el idioma de Office y la arquitectura, y solo las aplicaciones que marques. Al cambiar de edición se ajustan solas: con Standard se apaga Access, porque esa edición no lo trae. Visio y Project entran como complementos en el mismo pedido, con lo que suman
 3. **Revisar:** tu elección en una frase, cuánto se descarga, el aviso de guardar lo que tengas abierto en Word, Excel o PowerPoint, y el `configuration.xml` exacto que recibirá Microsoft, con colores y botones para copiarlo o guardarlo en un archivo. **Instalar ahora** o **Solo descargar**
 
@@ -93,7 +96,8 @@ OfficeGo mira tu equipo, te dice qué versión de Office le cabe y la baja de lo
 
 <p align="center"><img src="capturas/escritorio/activar.png" width="860" alt="Activar con Office activado y la fila de la clave de producto"></p>
 
-- El estado de la licencia, con **Comprobar** para mirarlo de nuevo
+- El estado de la licencia en palabras: si está activado, su tipo (por volumen, de tienda o Microsoft 365) y los últimos 5 caracteres de la clave, con **Comprobar** para mirarlo de nuevo
+- Dónde encontrar tu clave: en la caja o la tarjeta de Office, en el correo de la compra o en tu cuenta de Microsoft
 - **Clave de producto:** se escribe con guiones o sin ellos. Si Microsoft no activa Office, OfficeGo te dice por qué con lo que respondió
 - Office 2019, 2021 y 2024 instalados con OfficeGo son de volumen: no aceptan claves de caja ni de tienda. Microsoft 365 se activa iniciando sesión en Word
 
@@ -125,7 +129,7 @@ OfficeGo mira tu equipo, te dice qué versión de Office le cabe y la baja de lo
 </table>
 
 - **Ayuda:** la versión, quién lo hace, el código y dónde avisar de un fallo, las respuestas a los problemas frecuentes y con qué está hecho
-- **Ajustes:** el tema (el de Windows, claro u oscuro), el idioma de la app, cuándo buscar versiones nuevas y la lista de atajos
+- **Ajustes:** el tema (el de Windows, claro u oscuro, que también cambia el ícono de la barra de título), el idioma de la app, cuándo buscar versiones nuevas y la lista de atajos
 
 <table>
   <tr>

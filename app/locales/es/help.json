@@ -17,7 +17,7 @@
   "faq": {
     "noStart": {
       "question": "La instalación no arranca",
-      "answer": "Compruebe que OfficeGo se abrió con permisos de administrador. Sin ellos Windows no deja instalar nada: use el botón «Reiniciar con permisos»."
+      "answer": "Comprueba que OfficeGo se abrió con permisos de administrador. Sin ellos Windows no deja instalar nada: usa el botón «Reiniciar con permisos»."
     },
     "downloadFails": {
       "question": "La descarga falla nada más empezar",
@@ -25,7 +25,7 @@
     },
     "antivirus": {
       "question": "El antivirus bloquea la activación",
-      "answer": "Defender marca todas las herramientas de activación, por diseño. Pause la protección en tiempo real, active, y vuelva a encenderla."
+      "answer": "Defender marca todas las herramientas de activación, por diseño. Pausa la protección en tiempo real, activa, y vuelve a encenderla."
     },
     "frozen": {
       "question": "Parece congelado durante la instalación",
@@ -33,7 +33,7 @@
     },
     "offlineInstall": {
       "question": "Cómo uso el instalador sin conexión",
-      "answer": "Copie la carpeta entera al otro equipo y abra instalar.cmd. Windows pedirá permisos y Office se instala desde esos archivos, sin internet."
+      "answer": "Copia la carpeta entera al otro equipo y abre instalar.cmd. Windows pedirá permisos y Office se instala desde esos archivos, sin internet."
     }
   },
   "madeWith": "Hecho con",

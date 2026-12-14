@@ -3,5 +3,6 @@
   "noAdmin": "Sin permisos de administrador",
   "free": "{{free}} libres",
   "ram": "{{ram}} de RAM",
-  "seeMachine": "Ver tu equipo"
+  "seeMachine": "Ver tu equipo",
+  "askAdmin": "Pedir permisos"
 }

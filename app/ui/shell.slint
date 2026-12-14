@@ -57,42 +57,11 @@ export component TitleBar inherits Rectangle {
             vertical-alignment: center;
         }
         Rectangle { horizontal-stretch: 1; }
-        HorizontalLayout {
-            padding-top: (Theme.size-titlebar - Theme.text-sm - 2 * Theme.space-1) / 2 - Theme.space-1;
-            padding-bottom: self.padding-top;
-            padding-right: Theme.space-2;
-
-            Rectangle {
-                border-radius: self.height / 2;
-                border-width: Theme.border-hairline;
-                border-color: Theme.color-line;
-                background: Theme.color-panel;
-                accessible-role: button;
-                accessible-label: I18n.t("window:themeHint");
-                accessible-action-default => { App.cycle-theme(); }
-
-                theme-touch := TouchArea {
-                    clicked => { App.cycle-theme(); }
-                }
-
-                HorizontalLayout {
-                    padding-left: Theme.space-3;
-                    padding-right: Theme.space-3;
-                    spacing: Theme.space-2;
-
-                    Glyph {
-                        icon: App.theme == "light" ? IconSet.Sun : App.theme == "dark" ? IconSet.Moon : IconSet.Monitor;
-                        size: Theme.text-md;
-                        stroke: theme-touch.has-hover ? Theme.color-text : Theme.color-textMuted;
-                    }
-                    Text {
-                        text: I18n.t("window:themes." + App.theme);
-                        color: theme-touch.has-hover ? Theme.color-text : Theme.color-textMuted;
-                        font-size: Theme.text-sm;
-                        vertical-alignment: center;
-                    }
-                }
-            }
+        Caption {
+            icon: App.theme == "light" ? IconSet.Sun : App.theme == "dark" ? IconSet.Moon : IconSet.Monitor;
+            glyph: Theme.text-md;
+            label: I18n.t("window:themeHint") + ": " + I18n.t("window:themes." + App.theme);
+            clicked => { App.cycle-theme(); }
         }
         Caption {
             icon: IconSet.Minus;
@@ -249,6 +218,11 @@ export component Sidebar inherits VerticalLayout {
                 color: App.machine.admin ? Theme.color-textMuted : Theme.color-danger;
                 font-size: Theme.text-sm;
                 wrap: word-wrap;
+            }
+            if App.ready && !App.machine.admin: Button {
+                text: I18n.t("status:askAdmin");
+                variant: "ghost";
+                clicked => { App.relaunch-as-admin(); }
             }
         }
     }

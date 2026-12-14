@@ -15,12 +15,12 @@
   },
   "leads": {
     "install": {
-      "running": "{{choice}} Puede minimizar OfficeGo: le avisamos al terminar.",
+      "running": "{{choice}} Puedes minimizar OfficeGo: te avisamos al terminar.",
       "done": "Ya está en el menú Inicio. Falta activarlo."
     },
     "download": {
-      "running": "{{choice}} Puede minimizar OfficeGo: le avisamos al terminar.",
-      "done": "Quedó en {{folder}}. Copie esa carpeta a otro equipo y abra instalar.cmd."
+      "running": "{{choice}} Puedes minimizar OfficeGo: te avisamos al terminar.",
+      "done": "Quedó en {{folder}}. Copia esa carpeta a otro equipo y abre instalar.cmd."
     },
     "stopped": "OfficeGo dejó de descargar; el servicio de Microsoft puede terminar en segundo plano el archivo que tenía a medias. Lo descargado queda guardado y al reanudar sigue donde quedó."
   },
@@ -61,8 +61,8 @@
   "remaining_other": "quedan unos {{count}} minutos",
   "remainingSoon": "queda menos de un minuto",
   "tips": {
-    "download": "Si lo detiene, lo descargado queda guardado y la próxima vez sigue donde quedó.",
-    "install": "No apague el equipo hasta que termine."
+    "download": "Si lo detienes, lo descargado queda guardado y la próxima vez sigue donde quedó.",
+    "install": "No apagues el equipo hasta que termine."
   },
   "notify": {
     "install": {
@@ -75,6 +75,6 @@
       "failed": "La descarga de {{product}} no terminó",
       "stopped": "Se detuvo la descarga de {{product}}"
     },
-    "open": "Abra OfficeGo para ver los detalles."
+    "open": "Abre OfficeGo para ver los detalles."
   }
 }

@@ -1,6 +1,6 @@
 {
   "title": "Permisos de administrador",
-  "startup": "OfficeGo se abrió sin permisos de administrador.\n\nPuede mirar las pantallas, pero no podrá instalar, activar ni reparar nada. ¿Lo reinicia con permisos?",
-  "needed": "Esto necesita permisos de administrador. ¿Reinicia OfficeGo con permisos? Windows le preguntará antes.",
+  "startup": "OfficeGo se abrió sin permisos de administrador.\n\nPuedes mirar las pantallas, pero no podrás instalar, activar ni reparar nada. ¿Lo reinicias con permisos?",
+  "needed": "Esto necesita permisos de administrador. ¿Reinicias OfficeGo con permisos? Windows te preguntará antes.",
   "relaunch": "Reiniciar con permisos"
 }

@@ -120,7 +120,7 @@ fn hex(bytes: &[u8]) -> String {
     bytes.iter().map(|byte| format!("{byte:02x}")).collect()
 }
 
-/// Downloads the installer into `dir`, reporting the share done (0-1), and checks its SHA-256 and signature.
+/// Downloads the installer into `dir`, reporting progress (0-1), and checks its hash and signature.
 pub async fn download(release: &Release, dir: &Path, mut progress: impl FnMut(f64)) -> Result<PathBuf> {
     std::fs::create_dir_all(dir)?;
     let path = dir.join(format!("OfficeGo-{}{INSTALLER_SUFFIX}", release.version));

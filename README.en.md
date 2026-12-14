@@ -42,10 +42,10 @@ OfficeGo checks your computer, tells you which Office version fits it and downlo
 | **Install** | Three steps: the version, the apps, and a review of the exact `configuration.xml` before anything is asked of Microsoft |
 | **Six versions** | Microsoft 365, 2024, 2021, 2019, 2016 and 2013, with their editions, in seven languages, 64 or 32-bit, plus Visio and Project as add-ons |
 | **Real progress** | Percentage, speed and time left, with the progress on the taskbar button too; stop the download and it picks up where it was |
-| **Activate** | The license status and your 25-character product key |
+| **Activate** | The license status in words, with its type and the end of the key, and your 25-character product key |
 | **Computer** | Windows, processor, memory, graphics and disks, with the recommendation on top and a report to copy |
 | **Tools** | Repair, make an offline installer, see, save and open the `configuration.xml`, open the work folder and uninstall carefully |
-| **Look** | Light, dark or the Windows theme, in Spanish or English, with keyboard shortcuts |
+| **Look** | Light, dark or the Windows theme, in Spanish or English, with keyboard shortcuts; the window opens where and as big as you left it |
 | **Notices** | A Windows notification when an install ends with OfficeGo in the background |
 | **Updates** | Shows what each new version brings and installs it on top with one button |
 | **PowerShell version** | The same recommendation in a Windows Forms window, nothing to install, and an unattended mode for classrooms |
@@ -53,6 +53,9 @@ OfficeGo checks your computer, tells you which Office version fits it and downlo
 ## Install and update
 
 - Download [`OfficeGo-setup.exe`](https://github.com/MariaDSalazar/officego/releases/latest/download/OfficeGo-setup.exe) and open it. It installs for your user in `%LOCALAPPDATA%\OfficeGo`, without admin rights, with a Start menu shortcut (the desktop one is optional)
+
+<p align="center"><img src="capturas/escritorio/instalador.png" width="480" alt="The OfficeGo installer welcome, with its indigo logo (in Spanish)"></p>
+
 - The installer is not signed, so Windows warns the first time: **More info** → **Run anyway**
 - Installing Office does need admin rights: if you opened OfficeGo without them, it offers **Restart with permissions**
 - On start, OfficeGo asks GitHub whether there is a new version. If there is, a window shows what it brings: **Update now** downloads it, checks its SHA-256 and OfficeGo's signature, closes, installs on top and opens again; **Later** stops asking about that version
@@ -66,14 +69,14 @@ OfficeGo checks your computer, tells you which Office version fits it and downlo
 - **Your Office:** the apps you have, with their version, bits and language, and whether it is activated
 - **What fits this computer:** the version that suits it under Microsoft's published requirements, with **Install** to go straight to it and **See all**
 - Shortcuts to **Repair Office**, **Enter your key** and **Offline installer**
-- Notices when something matters: little space, a 32-bit Windows, old graphics, missing permissions or Defender on
-- In the sidebar, a summary of the computer (Windows, memory, free space and permissions) and the new version when there is one
+- Notices when something matters: little space, a 32-bit Windows, old graphics or missing permissions
+- In the sidebar, a summary of the computer (Windows, memory, free space and permissions), with **Ask for permissions** if OfficeGo opened without them, and the new version when there is one
 
 ## Install
 
 <p align="center"><img src="capturas/escritorio/en/version.png" width="860" alt="Step 1, Version: the six Office versions as cards, with Office 2024 marked for this computer"></p>
 
-1. **Version:** the six versions as cards, with the one that suits your computer marked **For this computer**. The ones that do not run on your Windows are dimmed, and the download size shows at the bottom
+1. **Version:** the six versions as cards, with the one that suits your computer marked **For this computer**. Every card says how big it is and which Windows it needs, and the ones that do not run on your Windows are dimmed
 2. **Apps:** the edition, the Office language and the architecture, and only the apps you tick. Changing the edition adjusts them: with Standard, Access turns off because that edition does not include it. Visio and Project come as add-ons in the same order, with what they add
 3. **Review:** your choice in one sentence, how much is downloaded, a reminder to save what you have open in Word, Excel or PowerPoint, and the exact `configuration.xml` Microsoft will receive, with colors and buttons to copy it or save it to a file. **Install now** or **Download only**
 
@@ -92,7 +95,8 @@ OfficeGo checks your computer, tells you which Office version fits it and downlo
 
 <p align="center"><img src="capturas/escritorio/en/activar.png" width="860" alt="Activate with Office activated and the product key row"></p>
 
-- The license status, with **Check** to look again
+- The license status in words: whether it is activated, its type (volume, retail or Microsoft 365) and the last 5 characters of the key, with **Check** to look again
+- Where to find your key: on the Office box or card, in the purchase email or in your Microsoft account
 - **Product key:** typed with or without dashes. If Microsoft does not activate Office, OfficeGo tells you why with what it answered
 - Office 2019, 2021 and 2024 installed with OfficeGo are volume editions: they do not take retail or store keys. Microsoft 365 is activated by signing in to Word
 
@@ -124,7 +128,7 @@ OfficeGo checks your computer, tells you which Office version fits it and downlo
 </table>
 
 - **Help:** the version, who makes it, the code and where to report a bug, answers to common problems and what it is built with
-- **Settings:** the theme (Windows, light or dark), the app language, when to look for new versions and the list of shortcuts
+- **Settings:** the theme (Windows, light or dark, which the title bar icon also switches), the app language, when to look for new versions and the list of shortcuts
 
 <table>
   <tr>

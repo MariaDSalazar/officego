@@ -3,7 +3,7 @@
   "theme": "Tema",
   "themeHint": "El del sistema sigue a Windows; claro y oscuro se quedan fijos.",
   "language": "Idioma",
-  "languageHint": "El de la app. Office se instala en el idioma que elija en Instalar.",
+  "languageHint": "El de la app. Office se instala en el idioma que elijas en Instalar.",
   "languages": {
     "es": "Español",
     "en": "English"
@@ -14,7 +14,7 @@
   "checkNow": "Buscar ahora",
   "checking": "Buscando…",
   "upToDate": "OfficeGo {{version}} es la versión más nueva.",
-  "checkFailed": "No se pudo consultar GitHub. Revise la conexión e inténtelo de nuevo.",
+  "checkFailed": "No se pudo consultar GitHub. Revisa la conexión e inténtalo de nuevo.",
   "checkWhen": "Cuándo buscar",
   "checkWhenHint": "Al abrir, OfficeGo pregunta a GitHub si hay versión nueva; no manda nada más.",
   "checks": {

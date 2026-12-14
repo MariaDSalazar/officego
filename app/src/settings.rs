@@ -13,11 +13,23 @@ pub struct Settings {
     pub language: Option<String>,
     pub check_updates_on_start: bool,
     pub skipped_update: Option<String>,
+    pub window: Option<Placement>,
+}
+
+/// Where the window was, in screen pixels, and its last unmaximized size, in logical ones.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Placement {
+    pub x: i32,
+    pub y: i32,
+    pub width: f32,
+    pub height: f32,
+    pub maximized: bool,
 }
 
 impl Default for Settings {
     fn default() -> Settings {
-        Settings { theme: THEMES[0].to_string(), language: None, check_updates_on_start: true, skipped_update: None }
+        Settings { theme: THEMES[0].to_string(), language: None, check_updates_on_start: true, skipped_update: None, window: None }
     }
 }
 
